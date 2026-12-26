@@ -15,6 +15,12 @@ export const removeCard = defineJob("core.removeCard", z.object({ key: z.string(
 
 export const cardKey = (kind: CardKind, id: string) => `${kind}:${id}`;
 
+/** Asks the team whether a new version should become a release. */
+export const offerRelease = defineJob(
+  "core.offerRelease",
+  z.object({ projectId: z.string(), version: z.string() }),
+);
+
 /** Tells people that a task is theirs now. */
 export const announceAssignment = defineJob(
   "core.announceAssignment",

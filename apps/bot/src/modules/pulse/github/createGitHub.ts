@@ -1,13 +1,18 @@
-import { App, Octokit } from "octokit";
+import { App, Octokit, RequestError } from "octokit";
 import type { GithubConfig } from "../../../config/loadConfig.ts";
 import type { RepositoryName } from "../domain/news.ts";
 
 export type GitHub = ReturnType<typeof createGitHub>;
 
-/** Falls right away. Jobs are tried again anyway, and people shouldn't have to wait. */
+/** Fails right away. Jobs are tried again anyway, and people shouldn't have to wait. */
 const Impatient = Octokit.defaults({ retry: { enabled: false } });
 
-/** Everything the bot asks GitHub, signed in as the studios's own GitHub App. */
+const splitName = (fullName: string) => {
+  const [owner = "", repo = ""] = fullName.split("/");
+  return { owner, repo };
+};
+
+/** Everything the bot asks GitHub, signed in as the studio's own GitHub App. */
 export function createGitHub({ appId, privateKey, webhookSecret }: GithubConfig) {
   const webhooks = { secret: webhookSecret };
   const app = new App({ appId, privateKey, webhooks, Octokit: Impatient });
@@ -20,7 +25,10 @@ export function createGitHub({ appId, privateKey, webhookSecret }: GithubConfig)
       return data?.name ?? "GitHub App";
     },
 
-    /** The public repositories that the app installed on. */
+    /** Whether a request really came from GitHub. Nothing in it counts before this says so. */
+    isGenuine: (body: string, signature: string) => app.webhooks.verify(body, signature),
+
+    /** The public repositories that the app is installed on. */
     async repositories(): Promise<RepositoryName[]> {
       const found: RepositoryName[] = [];
       for await (const { repository } of app.eachRepository.iterator()) {
@@ -28,6 +36,21 @@ export function createGitHub({ appId, privateKey, webhookSecret }: GithubConfig)
         if (!repository.private) found.push({ githubId: String(id), fullName });
       }
       return found;
+    },
+
+    /** A file on the main branch, or nothing when there is no such file. */
+    async readFile(fullName: string, path: string): Promise<string | undefined> {
+      const name = splitName(fullName);
+      const installation = await rest.apps.getRepoInstallation(name);
+      const octokit = await app.getInstallationOctokit(installation.data.id);
+      try {
+        const format = { mediaType: { format: "raw" } };
+        const { data } = await octokit.rest.repos.getContent({ ...name, path, ...format });
+        return typeof data === "string" ? data : undefined;
+      } catch (error) {
+        if (error instanceof RequestError && error.status === 404) return undefined;
+        throw error;
+      }
     },
 
     /** What GitHub sent in the last three days, newest first, a hundred at a time. */

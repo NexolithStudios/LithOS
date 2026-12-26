@@ -22,10 +22,17 @@ interface Services {
   readonly posts: Posts;
 }
 
+/** A few words about a project, from another module. */
+export type StudioNote = (projectId: string) => Promise<string | null | undefined>;
+
 export type Studio = ReturnType<typeof createStudio>;
 export type StudioView = Awaited<ReturnType<Studio["view"]>>;
 
-export function createStudio({ client, access, audit }: Dependencies, services: Services) {
+export function createStudio(
+  { client, access, audit }: Dependencies,
+  services: Services,
+  notes: readonly StudioNote[] = [],
+) {
   const { projects, milestones, tasks, reports, posts } = services;
 
   const info = (serverId: string) => client.orm.core.Studio.first({ serverId });
@@ -49,6 +56,7 @@ export function createStudio({ client, access, audit }: Dependencies, services: 
           openTasks: open.filter(({ projectId }) => projectId === project.id).length,
           waiting: waiting.filter(({ projectId }) => projectId === project.id).length,
           milestone: (await milestones.list(project.id)).find(({ closedAt }) => !closedAt),
+          notes: await Promise.all(notes.map((note) => note(project.id))),
         })),
       );
       const drafts = written.filter(({ publishedAt }) => !publishedAt);

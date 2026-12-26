@@ -30,7 +30,7 @@ export interface Config {
   readonly devServerId: string | undefined;
   readonly logLevel: "debug" | "info" | "warn" | "error";
   readonly port: number;
-  /** Not set while there is not GitHub App yet. */
+  /** Not set while there is no GitHub App yet. */
   readonly github: GithubConfig | undefined;
 }
 

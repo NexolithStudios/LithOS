@@ -1,6 +1,6 @@
 import type { Access } from "../../platform/access/createAccess.ts";
 import type { AuditLog } from "../../platform/audit/createAuditLog.ts";
-import type { DatabaseClient } from "../../platform/database/createDatabase.ts";
+import type { DatabaseClient, Transaction } from "../../platform/database/createDatabase.ts";
 import { createMessageLinks } from "../../platform/discord/createMessageLinks.ts";
 import type { Publisher } from "../../platform/discord/createPublisher.ts";
 import type { Feature } from "../../platform/discord/feature.ts";
@@ -14,12 +14,13 @@ import { createStudioFeature } from "./discord/createStudioFeature.ts";
 import { createTasksFeature } from "./discord/createTasksFeature.ts";
 import { createTestingFeature } from "./discord/createTestingFeature.ts";
 import { registerCoreJobs } from "./discord/registerCoreJobs.ts";
+import { offerRelease } from "./services/cards.ts";
 import { createDocuments } from "./services/createDocuments.ts";
 import { createMilestones } from "./services/createMilestones.ts";
 import { createPosts } from "./services/createPosts.ts";
 import { createProjects } from "./services/createProjects.ts";
 import { createReports } from "./services/createReports.ts";
-import { createStudio } from "./services/createStudio.ts";
+import { createStudio, type StudioNote } from "./services/createStudio.ts";
 import { createTasks } from "./services/createTasks.ts";
 import { createTeams } from "./services/createTeams.ts";
 import { createTesting } from "./services/createTesting.ts";
@@ -51,7 +52,8 @@ export function createCore(options: CoreOptions) {
   const posts = createPosts(options, projects);
   const testing = createTesting(options, projects);
   const documents = createDocuments(options, projects);
-  const studio = createStudio(options, { projects, milestones, tasks, reports, posts });
+  const notes: StudioNote[] = [];
+  const studio = createStudio(options, { projects, milestones, tasks, reports, posts }, notes);
 
   registerCoreJobs({
     ...{ client, queue, worker, publisher },
@@ -68,5 +70,18 @@ export function createCore(options: CoreOptions) {
     createTestingFeature({ access, projects, testing }),
     createDocumentsFeature({ access, projects, documents }),
   ];
-  return { features, projects: projects.directory };
+  return {
+    features,
+    projects: projects.directory,
+
+    /** Lets another module say something about each project in `/studio`. */
+    addToStudio(note: StudioNote): void {
+      notes.push(note);
+    },
+
+    /** Asks the team in Discord whether a new version should become a release. */
+    async offerRelease(tx: Transaction, projectId: string, version: string): Promise<void> {
+      await queue.enqueue(tx, offerRelease, { projectId, version });
+    },
+  };
 }

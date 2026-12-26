@@ -126,7 +126,8 @@ test("the whole studio fits in one message", () => {
     ...{ serverId: "1", name: values("name"), about: values("about") },
     links: links(values("links").length),
   };
-  const overview = many(30, { project, openTasks: 10_000, waiting: 10_000, milestone });
+  const work = { openTasks: 10_000, waiting: 10_000, notes: ["build stopped"] };
+  const overview = many(30, { project, milestone, ...work });
   const post = { id, title: "x".repeat(100), project } as unknown as Post;
   const lists = { waiting: many(100, report), drafts: many(100, post) };
   expectToFit(studioPanel({ studio, overview, ...lists, canEdit: true }, "Nexolith"));
@@ -169,6 +170,7 @@ test("posts and documents fit in one message", () => {
   } as unknown as Post;
   expectToFit(postPanels.postPanel(post));
   expectToFit(postPanels.publicPost(post, userId));
+  expectToFit(postPanels.releaseOffer(project, "x".repeat(30)));
 
   const written = fill(documentPanels.newDocumentForm(project));
   const [title, body] = [written("title"), written("body")];

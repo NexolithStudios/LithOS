@@ -1,4 +1,4 @@
-import { afterAll, expect, test } from "vitest";
+import { afterAll, expect, test, vi } from "vitest";
 import type { GitHub } from "../../src/modules/pulse/github/createGitHub.ts";
 import { createRepositories } from "../../src/modules/pulse/services/createRepositories.ts";
 import { openCore } from "../support/openCore.ts";
@@ -8,11 +8,14 @@ const { owner, member } = core;
 afterAll(core.close);
 
 /** Stands in for GitHub. */
+let file: string | undefined;
 const github = {
   repositories: () => Promise.resolve([{ githubId: "7", fullName: "N/Mod" }]),
+  readFile: () => Promise.resolve(file),
 } as unknown as GitHub;
+const offerRelease = vi.fn(() => Promise.resolve());
 const projects = core.projects.directory;
-const repositories = createRepositories(core, { projects }, github);
+const repositories = createRepositories(core, { projects, offerRelease }, github);
 
 test("a repository is connected once, by people who manage the project", async () => {
   const project = await core.addProject("REPA");
@@ -49,4 +52,20 @@ test("each kind of news has a channel of its own", async () => {
     { summary: "sends builds of N/Mod to <#600>", before: { build: "500" } },
     { summary: "sends commits, builds, pull requests of N/Mod to <#500>", before: {} },
   ]);
+});
+
+test("a new version is offered once, and only when there was one before", async () => {
+  const project = await core.addProject("REPC");
+  file = undefined;
+  const id = await repositories.connect(owner, project.id, "N/Mod");
+  file = "minecraft_version=1.21.1\nmod_version = 1.0.0\n";
+  await repositories.checkVersion({ githubId: "7", fullName: "N/Mod" });
+  expect(offerRelease).not.toHaveBeenCalled();
+
+  file = "mod_version=1.1.0-beta";
+  await repositories.checkVersion({ githubId: "7", fullName: "N/Mod" });
+  await repositories.checkVersion({ githubId: "7", fullName: "N/Mod" });
+  const offers = offerRelease.mock.calls.filter((call: unknown[]) => call[1] === project.id);
+  expect(offers).toEqual([[expect.anything(), project.id, "1.1.0-beta"]]);
+  expect(await repositories.find(owner, id)).toMatchObject({ version: "1.1.0-beta" });
 });

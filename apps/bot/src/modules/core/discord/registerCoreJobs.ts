@@ -10,6 +10,7 @@ import type { ChannelPurpose } from "../domain/labels.ts";
 import {
   announceAssignment,
   cardKey,
+  offerRelease,
   removeCard,
   updateCard,
   type CardKind,
@@ -21,7 +22,7 @@ import { createSummaries } from "../services/createSummaries.ts";
 import type { Tasks } from "../services/createTasks.ts";
 import type { Testing } from "../services/createTesting.ts";
 import { people } from "./format.ts";
-import { publicPost } from "./postPanels.ts";
+import { publicPost, releaseOffer } from "./postPanels.ts";
 import { reportCard } from "./reportPanels.ts";
 import { summaryPanel } from "./summaryPanel.ts";
 import { taskCard } from "./taskPanels.ts";
@@ -106,6 +107,13 @@ export function registerCoreJobs(services: CoreJobs): void {
       allowedMentions: { users: userIds },
     };
     await publisher.send(channelId, message, job.id);
+  });
+
+  worker.handle(offerRelease, async ({ projectId, version }, job) => {
+    const project = await client.orm.core.Project.first({ id: projectId });
+    const channelId = await channelFor(projectId, "tasks");
+    if (!project || project.archivedAt || !channelId) return;
+    await publisher.send(channelId, asMessage(releaseOffer(project, version)), job.id);
   });
 
   const summaries = createSummaries(client);

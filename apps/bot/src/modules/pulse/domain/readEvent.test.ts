@@ -44,3 +44,39 @@ test("a build says how it went", () => {
   expect(["success", "failure", "timed_out"].map(stateOf)).toEqual(["passed", "failed", "failed"]);
   expect([null, "cancelled"].map(stateOf)).toEqual(["running", "stopped"]);
 });
+
+test("a pull request goes from draft to merged, and keeps what a reviewer said", () => {
+  const pull = {
+    ...{ number: 3, title: "Pets", html_url: "https://github.com/pull/3", state: "open", user },
+    ...{ draft: true, merged_at: null, updated_at: "2026-12-26T17:00:00Z" },
+  };
+  const read = (event: string, more: object) =>
+    readEvent(event, { repository, action: "opened", pull_request: pull, ...more })?.news;
+  const draft = { key: "3", title: "Pull request #3 Pets", state: "draft" };
+  expect(read("pull_request", {})).toMatchObject(draft);
+  const merged = { ...pull, draft: false, state: "closed", merged_at: "2026-12-26T18:00:00Z" };
+  expect(read("pull_request", { action: "closed", pull_request: merged })?.state).toBe("merged");
+  expect(read("pull_request", { action: "labeled" })).toBeUndefined();
+
+  const review = (state: string) =>
+    read("pull_request_review", { action: "submitted", review: { state, user } })?.review;
+  expect(review("approved")).toBe("grace approved this");
+  expect(review("commented")).toBeUndefined();
+});
+
+test("issues and releases are news, also from an account that is gone", () => {
+  const issue = {
+    ...{ number: 4, title: "Crash", html_url: "https://github.com/issues/4", state: "closed" },
+    ...{ updated_at: "2026-12-26T17:00:00Z", user: null },
+  };
+  expect(readEvent("issues", { repository, action: "closed", issue })?.news).toMatchObject({
+    ...{ kind: "issue", key: "4", title: "Issue #4 Crash", state: "closed", author: "someone" },
+  });
+  const release = {
+    ...{ id: 9, tag_name: "2.0.0", html_url: "https://github.com/releases/9", author: user },
+    published_at: "2026-12-26T17:00:00Z",
+  };
+  const read = (action: string) => readEvent("release", { repository, action, release })?.news;
+  expect(read("published")).toMatchObject({ kind: "release", title: "Release 2.0.0" });
+  expect(read("created")).toBeUndefined();
+});

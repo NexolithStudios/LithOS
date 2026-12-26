@@ -41,6 +41,15 @@ export async function answer(
   await interaction.editReply(asMessage(panel));
 }
 
+/** Shows the result in a message of its own. For buttons on messages that everyone can see. */
+export async function answerAside(
+  interaction: Answerable,
+  work: () => Promise<ContainerBuilder>,
+): Promise<void> {
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  await interaction.editReply(asMessage(await work()));
+}
+
 /** Makes a change, then shows what is saved now. Also after a refusal, so menus jump back. */
 export async function save(
   interaction: Answerable,

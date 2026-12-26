@@ -1,6 +1,6 @@
 import { ButtonStyle, ContainerBuilder } from "discord.js";
 import { form, textField } from "../../../platform/discord/form.ts";
-import { button, row, text } from "../../../platform/discord/panel.ts";
+import { button, note, row, text } from "../../../platform/discord/panel.ts";
 import { postKinds, type PostKind } from "../domain/labels.ts";
 import { MAX_BODY, type Post } from "../services/createPosts.ts";
 import type { Project } from "../services/createProjects.ts";
@@ -18,6 +18,15 @@ export function publicPost(post: Post, pingRoleId: string | null = null): Contai
   return panel.addTextDisplayComponents(
     text(`-# ${postKinds[kind]} of ${project.name} by <@${authorId}>`),
   );
+}
+
+/** Asks the team about a version that is new on GitHub. */
+export function releaseOffer({ id, name }: Pick<Project, "id" | "name">, version: string) {
+  const question = `**${name}** is at **${version}** on GitHub now. Is it time for a release?`;
+  const hint =
+    "-# The draft lists what was finished since the last one. Nothing goes out by itself.";
+  const start = button(`release.start:${id}:${version}`, "Draft the release", ButtonStyle.Primary);
+  return note(`${question}\n${hint}`).addActionRowComponents(row(start));
 }
 
 /** The same post as its author sees it, with what they can do. */

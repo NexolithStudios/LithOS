@@ -61,7 +61,7 @@ const editor = createAccessEditor(access, audit);
 const shared = { client: database.client, queue, worker, publisher, access, audit };
 const core = createCore(shared);
 const pulse = config.github && createPulse(config.github, { ...shared, core, logger });
-if (!pulse) logger.info("GitHubb isn't set up, so Pulse is off");
+if (!pulse) logger.info("GitHub isn't set up, so Pulse is off");
 const settings = createServerSettings(database.client, access, audit, core.projects);
 
 const features = [
@@ -119,7 +119,9 @@ client.once(Events.ClientReady, (readyClient) => {
 });
 
 try {
-  httpServer = await startHttpServer(createHttpApp(getStatus), config.port);
+  const http = createHttpApp(getStatus);
+  if (pulse) http.route("/", pulse.routes);
+  httpServer = await startHttpServer(http, config.port);
   await client.login(config.discordToken);
 } catch (error) {
   logger.fatal({ err: error }, "could not start");

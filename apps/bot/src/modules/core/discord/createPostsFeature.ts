@@ -2,7 +2,7 @@ import type { Guild, ModalSubmitInteraction } from "discord.js";
 import type { Actor } from "../../../platform/access/actor.ts";
 import type { Access } from "../../../platform/access/createAccess.ts";
 import { actorOf } from "../../../platform/discord/actorOf.ts";
-import { answer, save } from "../../../platform/discord/answer.ts";
+import { answer, answerAside, save } from "../../../platform/discord/answer.ts";
 import type { Command, Component, Feature, Form } from "../../../platform/discord/feature.ts";
 import { demandPosting } from "../../../platform/discord/ownPermissions.ts";
 import type { PostKind } from "../domain/labels.ts";
@@ -53,6 +53,14 @@ export function createPostsFeature({ access, projects, posts }: Services): Featu
   const components: Component[] = [
     changes("post.publish", publish),
     changes("post.refresh", (actor, id) => posts.addFinishedWork(actor, id)),
+    {
+      id: "release.start",
+      execute: (interaction, projectId = "", version = "") =>
+        answerAside(interaction, async () => {
+          const actor = actorOf(interaction.member);
+          return panel(actor, await posts.draftRelease(actor, projectId, version));
+        }),
+    },
     {
       id: "post.show",
       execute: (interaction, id = "") =>

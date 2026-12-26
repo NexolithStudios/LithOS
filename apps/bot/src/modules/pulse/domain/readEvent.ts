@@ -75,10 +75,86 @@ const build = z
     commit: run.head_sha,
   }));
 
+/** What a pull request and an issue have in common. */
+const item = z.object({
+  number: z.number(),
+  title: text,
+  html_url: text,
+  state: z.enum(["open", "closed"]),
+  draft: z.boolean().nullish(),
+  merged_at: text.nullish(),
+  updated_at: time,
+  user: person,
+});
+
+function describe(kind: "pull" | "issue", found: z.infer<typeof item>): News {
+  const { number, title, state } = found;
+  return {
+    kind,
+    key: String(number),
+    title: `${kind === "pull" ? "Pull request" : "Issue"} #${number} ${title}`,
+    url: found.html_url,
+    author: found.user,
+    happenedAt: found.updated_at,
+    state: found.merged_at ? "merged" : state === "open" && found.draft ? "draft" : state,
+  };
+}
+
+/** The other actions, such as a new label, are not worth a message. */
+const CHANGES = /^(opened|edited|closed|reopened|ready_for_review|converted_to_draft)$/;
+
+const pull = z
+  .object({ action: text, pull_request: item })
+  .transform(({ action, pull_request }) =>
+    CHANGES.test(action) ? describe("pull", pull_request) : undefined,
+  );
+
+const issue = z
+  .object({ action: text, issue: item })
+  .transform(({ action, issue: found }) =>
+    CHANGES.test(action) ? describe("issue", found) : undefined,
+  );
+
+const review = z
+  .object({ action: text, review: z.object({ state: text, user: person }), pull_request: item })
+  .transform(({ action, review: { state, user }, pull_request }) => {
+    if (action !== "submitted" || state === "commented") return undefined;
+    const words = state === "approved" ? "approved this" : "asked for changes";
+    return { ...describe("pull", pull_request), review: `${user} ${words}` };
+  });
+
+const release = z
+  .object({
+    action: text,
+    release: z.object({
+      id: z.number(),
+      tag_name: text,
+      html_url: text,
+      published_at: time,
+      author: person,
+    }),
+  })
+  .transform(({ action, release: found }): News | undefined => {
+    if (action !== "published") return undefined;
+    return {
+      kind: "release",
+      key: String(found.id),
+      title: `Release ${found.tag_name}`,
+      url: found.html_url,
+      author: found.author,
+      happenedAt: found.published_at,
+      state: "published",
+    };
+  });
+
 /** Turns each event that can bring news into news. */
 const readers = new Map<string, z.ZodType<News | undefined>>([
   ["push", push],
   ["workflow_run", build],
+  ["pull_request", pull],
+  ["pull_request_review", review],
+  ["issues", issue],
+  ["release", release],
 ]);
 
 const source = z.object({

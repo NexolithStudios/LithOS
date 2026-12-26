@@ -3,7 +3,7 @@ import { afterAll, beforeEach, expect, test, vi } from "vitest";
 import type { GitHub } from "../../src/modules/pulse/github/createGitHub.ts";
 import { createDeliveries } from "../../src/modules/pulse/services/createDeliveries.ts";
 import { createJobQueue } from "../../src/platform/jobs/createJobQueue.ts";
-import { openDatabase } from "../support/openDatabase.ts";
+import { openDatabase, silent } from "../support/openDatabase.ts";
 
 const { client, close } = openDatabase();
 beforeEach(() => client.orm.platform.Job.where(all()).deleteAll());
@@ -14,7 +14,8 @@ const delivery = (id: number, event = "push") => {
   return { id, guid: `guid ${id}`, event, delivered_at };
 };
 const saved = async () => {
-  const jobs = await client.orm.platform.Job.orderBy((job) => job.runAt.asc()).all();
+  const { Job } = client.orm.platform;
+  const jobs = await Job.orderBy([(job) => job.runAt.asc(), (job) => job.id.asc()]).all();
   return jobs.map(({ payload }) => payload);
 };
 
@@ -22,12 +23,13 @@ test("what GitHub couldn't deliver is fetched later, oldest first and only once"
   const pages = [[delivery(5), delivery(99, "star")], [delivery(4)], [delivery(3), delivery(2)]];
   const payloadOf = vi.fn((id: number) => Promise.resolve({ id }));
   const github = { sent: () => pages, payloadOf } as unknown as GitHub;
-  const deliveries = createDeliveries(client, createJobQueue(client), github);
+  const deliveries = createDeliveries(client, createJobQueue(client), github, silent);
 
   await deliveries.accept("guid 4", "push", { id: 4 });
   await deliveries.accept("guid 4", "push", { id: 4 });
   await deliveries.accept("guid 99", "star", { id: 99 });
-  await deliveries.catchUp();
+  await Promise.all([deliveries.catchUp(), deliveries.catchUp()]);
+  expect(payloadOf).toHaveBeenCalledTimes(3);
   expect(await saved()).toEqual([4, 2, 3, 5].map((id) => ({ event: "push", payload: { id } })));
 
   payloadOf.mockClear();

@@ -11,7 +11,7 @@ type StudioInfo = Awaited<ReturnType<Studio["info"]>>;
 /** With these limits, the panel always fits in one message, which has room for 4,000 characters. */
 const MAX_ABOUT = 600;
 const MAX_LINKS = 500;
-const SHOWN_PROJECTS = 10;
+const SHOWN_PROJECTS = 9;
 
 /** What people see about the studio. Until someone writes it, that's the name of the server. */
 export const introduction = (studio: StudioInfo, serverName: string) =>
@@ -23,7 +23,7 @@ const count = (number: number, one: string, many: string) =>
 export function studioPanel(view: StudioView, serverName: string): ContainerBuilder {
   const { studio, overview, waiting, drafts, canEdit } = view;
   const shown = overview.slice(0, SHOWN_PROJECTS);
-  const projects = shown.map(({ project, openTasks, waiting: open, milestone }) => {
+  const projects = shown.map(({ project, openTasks, waiting: open, milestone, notes }) => {
     const state = [projectStatuses[project.status], project.version].filter(Boolean).join(", ");
     const work = [
       count(openTasks, "open task", "open tasks"),
@@ -32,6 +32,7 @@ export function studioPanel(view: StudioView, serverName: string): ContainerBuil
         `next: ${shorten(milestone.title, 40)} (${milestone.done} of ${milestone.total}${
           milestone.dueOn ? `, due ${day(milestone.dueOn)}` : ""
         })`,
+      ...notes,
     ].filter(Boolean);
     return `**${project.name}** · ${state}\n-# ${work.join(" · ")}`;
   });

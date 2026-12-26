@@ -41,7 +41,8 @@ test("a second job with the same key is skipped", async () => {
   expect(await queue.enqueue(client, greet, { name: "Cy" })).toBe(true);
   expect(await queue.enqueue(client, greet, { name: "Di" })).toBe(true);
 
-  const names = (await jobs.all()).map((job) => job.payload);
+  const saved = await jobs.orderBy((job) => job.createdAt.asc()).all();
+  const names = saved.map((job) => job.payload);
   expect(names).toEqual([{ name: "Ada" }, { name: "Cy" }, { name: "Di" }]);
 });
 

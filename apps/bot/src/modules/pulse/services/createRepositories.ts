@@ -1,7 +1,7 @@
 import type { Actor } from "../../../platform/access/actor.ts";
 import { Refusal } from "../../../platform/access/refusal.ts";
 import type { Core, CoreOptions } from "../../core/index.ts";
-import { newsKinds, type NewsKind } from "../domain/news.ts";
+import { newsKinds, type NewsKind, type RepositoryName } from "../domain/news.ts";
 import type { GitHub } from "../github/createGitHub.ts";
 
 export type Repositories = ReturnType<typeof createRepositories>;
@@ -10,7 +10,7 @@ export type Repository = Awaited<ReturnType<Repositories["find"]>>;
 /** Which repositories belong to which project, and where their news goes. */
 export function createRepositories(
   { client, access, audit }: Pick<CoreOptions, "client" | "access" | "audit">,
-  { projects }: Pick<Core, "projects">,
+  { projects, offerRelease }: Pick<Core, "projects" | "offerRelease">,
   github: GitHub,
 ) {
   /** Finds a connected repository, for people who manage its project. */
@@ -22,8 +22,25 @@ export function createRepositories(
     return { ...found, project };
   }
 
+  /** Looks up the version on the main branch. The mods of the studio keep it in this file. */
+  async function checkVersion({ githubId, fullName }: RepositoryName): Promise<void> {
+    const linked = await client.orm.pulse.Repository.where({ githubId }).all();
+    if (linked.length === 0) return;
+    const file = await github.readFile(fullName, "gradle.properties");
+    const version = /^\s*mod_version\s*=\s*([\w.+-]{1,30})\s*$/m.exec(file ?? "")?.[1];
+    if (!version) return;
+    for (const { id, projectId, version: before } of linked) {
+      if (before === version) continue;
+      await client.transaction(async (tx) => {
+        await tx.orm.pulse.Repository.where({ id }).updateFirst({ version });
+        if (before) await offerRelease(tx, projectId, version);
+      });
+    }
+  }
+
   return {
     find,
+    checkVersion,
 
     /** Connects a repository to a project, unless it already is. Returns its ID. */
     async connect(actor: Actor, projectReference: string, name: string): Promise<string> {
@@ -51,6 +68,7 @@ export function createRepositories(
         });
         return added.id;
       });
+      await checkVersion(found);
       return id;
     },
 

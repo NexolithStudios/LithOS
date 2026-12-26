@@ -4,14 +4,17 @@ import { defineJob } from "../../platform/jobs/defineJob.ts";
 import type { Logger } from "../../platform/logging/createLogger.ts";
 import type { Core, CoreOptions } from "../core/index.ts";
 import { createGitHub } from "./github/createGitHub.ts";
+import { createWebhookRoute } from "./http/createWebhookRoute.ts";
+import { createGitHubFeature } from "./discord/createGitHubFeature.ts";
 import { createRepoFeature } from "./discord/createRepoFeature.ts";
 import { createRepositories } from "./services/createRepositories.ts";
 import { newsCard } from "./discord/newsCard.ts";
 import { readEvent } from "./domain/readEvent.ts";
 import { createNewsFeed, postNews } from "./services/createNewsFeed.ts";
+import { createActivity } from "./services/createActivity.ts";
 import { createDeliveries, readDelivery } from "./services/createDeliveries.ts";
 
-const CATCH_UP_MS = 5 * 60_000;
+const CATCH_UP_MS = 60_000;
 const catchUp = defineJob("pulse.catchUp", z.object({}));
 
 /** The same building blocks as Core, and Core itself. */
@@ -26,11 +29,13 @@ export function createPulse(config: GithubConfig, options: PulseOptions) {
   const github = createGitHub(config);
   const repositories = createRepositories(options, core, github);
   const newsFeed = createNewsFeed(client, queue);
-  const deliveries = createDeliveries(client, queue, github);
+  const deliveries = createDeliveries(client, queue, github, logger);
 
   worker.handle(readDelivery, async ({ event, payload }) => {
     const found = readEvent(event, payload);
-    if (found) await newsFeed.save(found.repository, found.news);
+    if (!found) return;
+    await newsFeed.save(found.repository, found.news);
+    if (found.onMain) await repositories.checkVersion(found.repository);
   });
 
   worker.handle(postNews, async ({ id }, job) => {
@@ -44,10 +49,20 @@ export function createPulse(config: GithubConfig, options: PulseOptions) {
   worker.handle(catchUp, () => deliveries.catchUp());
   worker.every(CATCH_UP_MS, catchUp, {});
 
-  return {
-    features: [createRepoFeature(core.projects, repositories, github)],
+  const activity = createActivity(client, core.projects);
+  core.addToStudio(async (projectId) => {
+    const state = await activity.latestBuild(projectId);
+    return state && `build ${state}`;
+  });
 
-    /** Check the key, so nobody has to wait for a push to find out. */
+  return {
+    features: [
+      createRepoFeature(core.projects, repositories, github),
+      createGitHubFeature(core.projects, activity),
+    ],
+    routes: createWebhookRoute(github, deliveries, logger),
+
+    /** Checks the key, so nobody has to wait for a push to find out. */
     async start(): Promise<void> {
       try {
         logger.info({ app: await github.appName() }, "connected to GitHub");

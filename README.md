@@ -5,7 +5,7 @@ The Discord bot that runs Nexolith Studios. One application, four modules on a s
 | Module   | Looks after                               | Status   |
 | -------- | ----------------------------------------- | -------- |
 | Core     | Projects, tasks, reports, releases        | In place |
-| Pulse    | GitHub activity, builds, version tracking | Planned  |
+| Pulse    | GitHub activity, builds, version tracking | In place |
 | Nexus    | XP, achievements, quests                  | Planned  |
 | Sentinel | Moderation, raid and spam protection      | Planned  |
 
@@ -35,6 +35,7 @@ Use a separate Discord application for the live bot, so testing never touches it
 | -------------------------------------- | ----------------------------------------------------- |
 | `/projects`                            | Shows the studio and its projects                     |
 | `/report`, `/suggest`                  | Send a bug or an idea                                 |
+| `/github activity`                     | Repositories, their builds and the latest changes     |
 | `/about`                               | Version, uptime and health of the bot                 |
 | `/studio`                              | Open work, waiting reports and drafts of all projects |
 | `/task`                                | Create, list, view, assign and close tasks            |
@@ -42,14 +43,15 @@ Use a separate Discord application for the live bot, so testing never touches it
 | `/testing`                             | Ask testers to try a version, and read what they say  |
 | `/docs`                                | Internal documents with their earlier versions        |
 | `/project`                             | Set up a project                                      |
+| `/repo`                                | Connect a GitHub repository to a project              |
 | `/settings`, `/permissions`            | Choose who is staff, and make exceptions              |
 | Menu of a message: Report as bug       | Turns the message into a bug report                   |
 | Menu of a message: Create task         | Turns the message into a task                         |
 
-Discord shows the first three and Report as bug to everyone, `/project`, `/settings` and `/permissions`
-to people with its Manage Server permission, and the rest to people with Manage Messages. To show the
-team commands to your developers, open Server Settings, then Integrations, and allow their role. That
-only decides who sees a command. The bot checks who may use it.
+Discord shows the first four and Report as bug to everyone, `/project`, `/repo`, `/settings` and
+`/permissions` to people with its Manage Server permission, and the rest to people with Manage
+Messages. To show the team commands to your developers, open Server Settings, then Integrations, and
+allow their role. That only decides who sees a command. The bot checks who may use it.
 
 ## Setting up a project
 
@@ -66,6 +68,29 @@ round. `/release draft` collects what was finished since the last release. Nothi
 someone presses Publish. Every Monday at 14:00 UTC, the tasks channel gets a summary of the last week.
 
 A project belongs to the Discord server it was made in. Other servers never see it.
+
+## Connecting GitHub
+
+Pulse signs in as a GitHub App that belongs to the organization. Without these settings it stays off,
+and everything else works as usual:
+
+| Setting             | Where it comes from                                                              |
+| ------------------- | -------------------------------------------------------------------------------- |
+| `GH_APP_ID`         | The page of the app, at the top                                                  |
+| `GH_PRIVATE_KEY`    | The whole `.pem` file that **Credentials**, **Key pairs**, **New key** downloads |
+| `GH_WEBHOOK_SECRET` | You make it up. It has to be the same on the page of the app                     |
+
+The app needs read access to contents, issues, pull requests and actions, and these events: push,
+workflow run, pull request, pull request review, issues and release. Its webhook URL is the address
+of the bot with `/github` at the end.
+
+`/repo` connects a public repository to a project and chooses where its news goes. One push makes one
+message, which also shows how its builds are doing. When `mod_version` in `gradle.properties` changes
+on the main branch, the bot asks in the tasks channel whether it is time for a release.
+
+GitHub sends everything only once. At the start and every minute, the bot fetches what it missed.
+GitHub keeps that for three days. So in a Codespace, news arrives within a minute. To get it at once,
+make port 3000 public in the Ports tab.
 
 ## Who may do what
 
