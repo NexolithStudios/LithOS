@@ -4,7 +4,7 @@ set -euo pipefail
 # Install JS deps and create the development tables
 pnpm install
 pnpm db:migrate
-sudo sh scripts/install-posgresql-client.sh
+sudo sh scripts/install-postgres-client.sh
 
 # Oh My Posh
 mkdir -p "$HOME/.local/bin"
