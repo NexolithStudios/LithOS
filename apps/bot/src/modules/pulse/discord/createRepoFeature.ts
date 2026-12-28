@@ -52,7 +52,8 @@ export function createRepoFeature(
             return found.map((project) => choice(project.name, project.id));
           }
           const wanted = value.toLowerCase();
-          return (await github.repositories())
+          return github
+            .knownRepositories()
             .filter(({ fullName }) => fullName.toLowerCase().includes(wanted))
             .map(({ fullName }) => choice(fullName, fullName));
         },

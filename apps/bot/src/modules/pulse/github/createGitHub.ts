@@ -7,6 +7,9 @@ export type GitHub = ReturnType<typeof createGitHub>;
 /** Fails right away. Jobs are tried again anyway, and people shouldn't have to wait. */
 const Impatient = Octokit.defaults({ retry: { enabled: false } });
 
+/** Long enough to type a name, short enough to notich a new repository. */
+const FRESH_MS = 60_000;
+
 const splitName = (fullName: string) => {
   const [owner = "", repo = ""] = fullName.split("/");
   return { owner, repo };
@@ -18,6 +21,20 @@ export function createGitHub({ appId, privateKey, webhookSecret }: GithubConfig)
   const app = new App({ appId, privateKey, webhooks, Octokit: Impatient });
   const { rest, paginate } = app.octokit;
 
+  let known: RepositoryName[] = [];
+  let askedAt = 0;
+
+  async function repositories(): Promise<RepositoryName[]> {
+    askedAt = Date.now();
+    const found: RepositoryName[] = [];
+    for await (const { repository } of app.eachRepository.iterator()) {
+      const { id, full_name: fullName } = repository;
+      if (!repository.private) found.push({ githubId: String(id), fullName });
+    }
+    known = found;
+    return found;
+  }
+
   return {
     /** The name of the app. Fails when the key or the number is wrong. */
     async appName(): Promise<string> {
@@ -28,14 +45,13 @@ export function createGitHub({ appId, privateKey, webhookSecret }: GithubConfig)
     /** Whether a request really came from GitHub. Nothing in it counts before this says so. */
     isGenuine: (body: string, signature: string) => app.webhooks.verify(body, signature),
 
-    /** The public repositories that the app is installed on. */
-    async repositories(): Promise<RepositoryName[]> {
-      const found: RepositoryName[] = [];
-      for await (const { repository } of app.eachRepository.iterator()) {
-        const { id, full_name: fullName } = repository;
-        if (!repository.private) found.push({ githubId: String(id), fullName });
-      }
-      return found;
+    /**
+     * The same list from memory. Discord waits three seconds for suggestions, and GitHub can take
+     * two of them.
+     */
+    knownRepositories(): RepositoryName[] {
+      if (Date.now() - askedAt > FRESH_MS) repositories().catch(() => undefined);
+      return known;
     },
 
     /** A file on the main branch, or nothing when there is no such file. */

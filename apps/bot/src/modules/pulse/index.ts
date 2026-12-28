@@ -66,6 +66,8 @@ export function createPulse(config: GithubConfig, options: PulseOptions) {
     async start(): Promise<void> {
       try {
         logger.info({ app: await github.appName() }, "connected to GitHub");
+        // Asks for the list now, so it's there when someone types the first letter.
+        github.knownRepositories();
         await deliveries.catchUp();
       } catch (error) {
         logger.error({ err: error }, "could not reach GitHub");
