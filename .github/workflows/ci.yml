@@ -56,6 +56,9 @@ jobs:
       - name: Generated database files are up to date
         run: pnpm db:emit && git diff --exit-code
 
+      - name: PostgresSQL tools for the backups
+        run: sudo sh scripts/install-postgres-client.sh
+
       # Also fails when the database contract changed without a migration.
       - name: Tests
         run: pnpm test

@@ -2,6 +2,8 @@ import { z } from "zod";
 
 /** Pulse needs all of these. Without any, it stays off and the rest of the bot works as usual. */
 const GITHUB = ["GH_APP_ID", "GH_PRIVATE_KEY", "GH_WEBHOOK_SECRET"];
+/** The same goes for these and the nightly backups. */
+const BACKUP = ["BACKUP_URL", "BACKUP_KEY_ID", "BACKUP_KEY"];
 
 const environment = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: "must be a postgres:// address" }),
@@ -15,12 +17,22 @@ const environment = z.object({
   GH_APP_ID: z.string().regex(/^\d+$/, "must be a number").optional(),
   GH_PRIVATE_KEY: z.string().startsWith("-----BEGIN", "must be the whole .pem file").optional(),
   GH_WEBHOOK_SECRET: z.string().min(20, "needs at least 20 characters").optional(),
+  BACKUP_URL: z.url({ protocol: /^https$/, error: "must be an https:// address" }).optional(),
+  BACKUP_KEY_ID: z.string().min(1).optional(),
+  BACKUP_KEY: z.string().min(1).optional(),
 });
 
 export interface GithubConfig {
   readonly appId: string;
   readonly privateKey: string;
   readonly webhookSecret: string;
+}
+
+export interface BackupConfig {
+  /** The address of the bucket itself, such as https://my-bucket.example.com. */
+  readonly bucketUrl: string;
+  readonly keyId: string;
+  readonly key: string;
 }
 
 export interface Config {
@@ -32,6 +44,8 @@ export interface Config {
   readonly port: number;
   /** Not set while there is no GitHub App yet. */
   readonly github: GithubConfig | undefined;
+  /** Not set while there is not bucket. */
+  readonly backup: BackupConfig | undefined;
 }
 
 export class ConfigError extends Error {
@@ -42,9 +56,10 @@ export class ConfigError extends Error {
 export function loadConfig(source: NodeJS.ProcessEnv): Config {
   // A line left blank in .env means "not set".
   const filled = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ""));
-  // As soon as one of these is there, the others count as missing.
-  if (GITHUB.some((name) => filled[name])) {
-    for (const name of GITHUB) filled[name] ??= "";
+  // As soon as one of a group is there, the others count as missing.
+  for (const group of [GITHUB, BACKUP]) {
+    if (!group.some((name) => filled[name])) continue;
+    for (const name of group) filled[name] ??= "";
   }
   const result = environment.safeParse(filled);
 
@@ -60,6 +75,9 @@ export function loadConfig(source: NodeJS.ProcessEnv): Config {
     GH_APP_ID: appId,
     GH_PRIVATE_KEY: privateKey,
     GH_WEBHOOK_SECRET: webhookSecret,
+    BACKUP_URL: bucketUrl,
+    BACKUP_KEY_ID: keyId,
+    BACKUP_KEY: key,
   } = result.data;
 
   return {
@@ -69,5 +87,6 @@ export function loadConfig(source: NodeJS.ProcessEnv): Config {
     logLevel: result.data.LOG_LEVEL,
     port: result.data.PORT,
     github: appId && privateKey && webhookSecret ? { appId, privateKey, webhookSecret } : undefined,
+    backup: bucketUrl && keyId && key ? { bucketUrl, keyId, key } : undefined,
   };
 }

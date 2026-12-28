@@ -52,3 +52,19 @@ test("takes the GitHub App only as a whole", () => {
   expect(load).toThrow("- DISCORD_TOKEN is missing");
   expect(load).not.toThrow(/hunter2/);
 });
+
+test("takes the bucket for backups only as a whole", () => {
+  const bucket = {
+    BACKUP_URL: "https://b.example.com",
+    BACKUP_KEY_ID: "id",
+    BACKUP_KEY: "hunter2",
+  };
+  expect(loadConfig({ ...required, ...bucket }).backup).toEqual({
+    bucketUrl: "https://b.example.com",
+    keyId: "id",
+    key: "hunter2",
+  });
+  const load = () => loadConfig({ ...required, BACKUP_URL: "http://b.example.com" });
+  expect(load).toThrow("- BACKUP_URL must be an https:// address");
+  expect(load).toThrow("- BACKUP_KEY is missing");
+});
