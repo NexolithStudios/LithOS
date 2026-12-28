@@ -27,3 +27,10 @@ test("leaves out a speed that isn't known yet", () => {
   const panel = text(aboutPanel({ ...status, discord: { up: true, latencyMs: null } }));
   expect(panel).toContain("**Discord:** Connected\\n");
 });
+
+test("shows when the last backup was saved, once there is a bucket", () => {
+  const panel = (lastBackup?: Date | null) => text(aboutPanel({ ...status, lastBackup }));
+  expect(panel(status.startedAt)).toContain("**Last backup:** <t:1798200000:R>");
+  expect(panel(null)).toContain("**Last backup:** None in the last week");
+  expect(panel()).not.toContain("backup");
+});

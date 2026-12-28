@@ -137,6 +137,7 @@ apps/bot/
   prisma/contract/     what the database looks like
   prisma/migrations/   how it got there
   src/main.ts          start-up and shutdown
+  src/restore.ts       fills an empty database with a backup
   src/config/          environment variables
   src/platform/        shared by every module
   src/modules/core/    one folder per module, each with the same parts:
@@ -161,6 +162,24 @@ brings the database up to date first.
 
 Only one copy may run with the same Discord token. Otherwise both answer the same command. Use a
 second Discord application for development.
+
+## Backups
+
+With a private bucket, the bot saves a copy of the whole database every night at 08:00 UTC. The files
+are called `day-01.dump` to `day-31.dump`, so each one is replaced after a month. `/about` shows when
+the last one was saved. Any storage that works like Amazon S3 will do:
+
+| Setting         | What it is                                                            |
+| --------------- | --------------------------------------------------------------------- |
+| `BACKUP_URL`    | Address of the bucket itself, such as `https://my-bucket.example.com` |
+| `BACKUP_KEY_ID` | ID of a key that may read and write there                             |
+| `BACKUP_KEY`    | The key itself                                                        |
+
+To bring a copy back:
+
+1. Set `RESTORE_BACKUP` to the name of the file, such as `day-28.dump`.
+2. Give the bot an empty database and start it. It fills the database before it does anything else.
+3. Remove `RESTORE_BACKUP`. Nothing happens if you forget, because only an empty database is filled.
 
 ## Health checks
 

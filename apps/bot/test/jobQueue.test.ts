@@ -132,3 +132,11 @@ test("clean-up removes finished jobs, but keeps recent failures and waiting jobs
   const kept = (await jobs.all()).map((job) => job.dedupeKey);
   expect(kept.sort()).toEqual(["new done", "new failure", "waiting"]);
 });
+
+test("the last time a kind of job went well can be looked up", async () => {
+  await queue.enqueue(client, greet, { name: "Ada" });
+  const job = await claimOne();
+  expect(await queue.lastDone(greet.kind)).toBeNull();
+  await queue.complete(job);
+  expect(await queue.lastDone(greet.kind)).toBeInstanceOf(Date);
+});

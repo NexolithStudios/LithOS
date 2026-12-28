@@ -108,6 +108,14 @@ export function createJobQueue(client: DatabaseClient) {
       });
     },
 
+    /** When a job of this kind last went well. Finished jobs are kept for a week. */
+    async lastDone(kind: string): Promise<Date | null> {
+      const job = await client.orm.platform.Job.where({ kind, status: "done" })
+        .orderBy((done) => done.finishedAt.desc())
+        .first();
+      return job?.finishedAt ?? null;
+    },
+
     async complete(job: ClaimedJob): Promise<void> {
       await client.orm.platform.Job.where(heldBy(job)).updateFirst({
         status: "done",

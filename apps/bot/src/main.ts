@@ -23,6 +23,8 @@ import { createLogger } from "./platform/logging/createLogger.ts";
 import { createServerSettings } from "./platform/settings/createServerSettings.ts";
 import { createSettingsFeature } from "./platform/settings/createSettingsFeature.ts";
 import { createStatusCheck } from "./platform/status/createStatusCheck.ts";
+import { createBackups } from "./platform/backup/createBackups.ts";
+import { registerBackups, saveBackup } from "./platform/backup/registerBackups.ts";
 
 const SHUTDOWN_LIMIT_MS = 10_000;
 
@@ -47,6 +49,7 @@ const getStatus = createStatusCheck({
   startedAt,
   database,
   discord: () => discordStatus(client),
+  lastBackup: config.backup && (() => queue.lastDone(saveBackup.kind)),
 });
 
 const queue = createJobQueue(database.client);
@@ -54,6 +57,9 @@ const worker = createJobWorker({ queue, client: database.client, logger });
 const publisher = createPublisher(database.client, client);
 registerJobCleanup(worker, queue, logger);
 registerStaffLog(worker, database.client, publisher);
+if (config.backup) {
+  registerBackups(worker, createBackups(config.backup, config.databaseUrl), logger);
+} else logger.info("there is no bucket for backups, so none are made");
 
 const audit = createAuditLog(database.client, queue);
 const access = createAccess(database.client, createFindTeamRoles(database.client));

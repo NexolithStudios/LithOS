@@ -23,6 +23,12 @@ export function aboutPanel(status: Status): ContainerBuilder {
     "Not reachable. Anything that needs saved data won't work until it's back.",
   );
 
+  const services = [`**Discord:** ${discord}`, `**Database:** ${database}`];
+  if (status.lastBackup !== undefined) {
+    const saved = status.lastBackup && time(status.lastBackup, TimestampStyles.RelativeTime);
+    services.push(`**Last backup:** ${saved ?? "None in the last week"}`);
+  }
+
   return new ContainerBuilder()
     .setAccentColor(status.discord.up && status.database.up ? GREEN : RED)
     .addTextDisplayComponents(
@@ -31,7 +37,5 @@ export function aboutPanel(status: Status): ContainerBuilder {
       ),
     )
     .addSeparatorComponents(new SeparatorBuilder())
-    .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`**Discord:** ${discord}\n**Database:** ${database}`),
-    );
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(services.join("\n")));
 }
