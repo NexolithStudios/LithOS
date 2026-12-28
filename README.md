@@ -153,6 +153,15 @@ call the same services.
 Node runs the TypeScript files directly, so there is no build step. That rules out enums and
 parameter properties, and the compiler reports them.
 
+## Running it all the time
+
+The `Dockerfile` holds everything the bot needs, so it runs on any host that takes one. The host sets
+the variables from `apps/bot/.env.example`, and has a PostgreSQL 18 database next to it. Every start
+brings the database up to date first.
+
+Only one copy may run with the same Discord token. Otherwise both answer the same command. Use a
+second Discord application for development.
+
 ## Health checks
 
 - `GET /live` answers 200 while the process runs. Point your host's restart check here.

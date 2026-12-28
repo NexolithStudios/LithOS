@@ -59,3 +59,11 @@ jobs:
       # Also fails when the database contract changed without a migration.
       - name: Tests
         run: pnpm test
+
+      # The same image that the host builds, with its migrations on an empty database.
+      - name: Container image
+        run: |
+          docker build --tag lithos .
+          docker run --rm --network host \
+            --env DATABASE_URL=postgres://lithos:lithos@localhost:5432/lithos \
+            lithos node_modules/.bin/prisma db migrate --no-advance-ref
