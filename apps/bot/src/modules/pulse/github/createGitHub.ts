@@ -7,7 +7,7 @@ export type GitHub = ReturnType<typeof createGitHub>;
 /** Fails right away. Jobs are tried again anyway, and people shouldn't have to wait. */
 const Impatient = Octokit.defaults({ retry: { enabled: false } });
 
-/** Long enough to type a name, short enough to notich a new repository. */
+/** Long enough to type a name, short enough to notice a new repository. */
 const FRESH_MS = 60_000;
 
 const splitName = (fullName: string) => {
@@ -44,6 +44,9 @@ export function createGitHub({ appId, privateKey, webhookSecret }: GithubConfig)
 
     /** Whether a request really came from GitHub. Nothing in it counts before this says so. */
     isGenuine: (body: string, signature: string) => app.webhooks.verify(body, signature),
+
+    /** The public repositories that the app is installed on. */
+    repositories,
 
     /**
      * The same list from memory. Discord waits three seconds for suggestions, and GitHub can take
