@@ -1,4 +1,4 @@
 .git
 **/.env
-**/&.pem
+**/*.pem
 **/node_modules
