@@ -1,6 +1,6 @@
 import { ButtonStyle, ChannelSelectMenuBuilder, ChannelType, ContainerBuilder } from "discord.js";
 import { button, row, text } from "../../../platform/discord/panel.ts";
-import { lines, link } from "../../core/index.ts";
+import { lines, link } from "../../../platform/discord/format.ts";
 import { newsKinds } from "../domain/news.ts";
 import type { Repository } from "../services/createRepositories.ts";
 

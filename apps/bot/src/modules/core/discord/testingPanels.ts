@@ -3,7 +3,7 @@ import { form, pickField, textField } from "../../../platform/discord/form.ts";
 import { button, row, shorten, text } from "../../../platform/discord/panel.ts";
 import type { Project } from "../services/createProjects.ts";
 import type { TestSession } from "../services/createTesting.ts";
-import { ago, lines } from "./format.ts";
+import { ago, lines } from "../../../platform/discord/format.ts";
 
 const RATINGS = [
   { value: "5", label: "5: works great" },

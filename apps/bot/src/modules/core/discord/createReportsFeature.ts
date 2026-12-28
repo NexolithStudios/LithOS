@@ -13,8 +13,9 @@ import type { Command, Component, Feature, Form } from "../../../platform/discor
 import type { ReportKind, Severity } from "../domain/labels.ts";
 import type { Projects } from "../services/createProjects.ts";
 import type { ReportInput, Reports } from "../services/createReports.ts";
-import { messageAddress, messageLink } from "./messageAddress.ts";
-import { command, projectOption, suggestProjects } from "./options.ts";
+import { messageAddress, messageLink } from "../../../platform/discord/messageAddress.ts";
+import { command } from "../../../platform/discord/command.ts";
+import { projectOption, suggestProjects } from "./options.ts";
 import * as panels from "./reportPanels.ts";
 
 interface Services {

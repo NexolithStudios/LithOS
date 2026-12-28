@@ -1,0 +1,961 @@
+[
+  {
+    "id": "schema.sentinel",
+    "label": "Create schema \"sentinel\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"sentinel\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"sentinel\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.appeals",
+    "label": "Create table \"appeals\"",
+    "summary": "Creates table \"appeals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "table",
+        "name": "appeals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"appeals\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"appeals\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"appeals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"appeals\"",
+        "sql": "CREATE TABLE \"sentinel\".\"appeals\" (\n  \"answer\" text,\n  \"caseId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"decidedAt\" timestamptz(3),\n  \"id\" uuid NOT NULL,\n  \"reviewerId\" text,\n  \"status\" text DEFAULT 'waiting' NOT NULL,\n  \"text\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"appeals_status_check_55b4ff72\" CHECK (\"status\" IN ('waiting', 'accepted', 'declined'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"appeals\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"appeals\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"appeals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.case_events",
+    "label": "Create table \"case_events\"",
+    "summary": "Creates table \"case_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "table",
+        "name": "case_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"case_events\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"case_events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"case_events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"case_events\"",
+        "sql": "CREATE TABLE \"sentinel\".\"case_events\" (\n  \"actorId\" text,\n  \"after\" text,\n  \"before\" text,\n  \"caseId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"entryId\" text,\n  \"id\" uuid NOT NULL,\n  \"summary\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"case_events\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"case_events\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"case_events\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.cases",
+    "label": "Create table \"cases\"",
+    "summary": "Creates table \"cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "table",
+        "name": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"cases\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"cases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"cases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"cases\"",
+        "sql": "CREATE TABLE \"sentinel\".\"cases\" (\n  \"closedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"evidence\" jsonb,\n  \"expiresAt\" timestamptz(3),\n  \"id\" uuid NOT NULL,\n  \"kind\" text NOT NULL,\n  \"memberId\" text NOT NULL,\n  \"memberName\" text NOT NULL,\n  \"moderatorId\" text,\n  \"number\" int4 NOT NULL,\n  \"points\" int4 DEFAULT 0 NOT NULL,\n  \"reason\" text NOT NULL,\n  \"serverId\" text NOT NULL,\n  \"source\" text NOT NULL,\n  \"status\" text DEFAULT 'attempted' NOT NULL,\n  \"told\" bool DEFAULT false NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"cases_kind_check_9206fe05\" CHECK (\"kind\" IN ('warning', 'timeout', 'kick', 'ban')),\n  CONSTRAINT \"cases_source_check_8d361e01\" CHECK (\"source\" IN ('command', 'discord', 'escalation')),\n  CONSTRAINT \"cases_status_check_3a7fc004\" CHECK (\"status\" IN ('attempted', 'active', 'done', 'revoked'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"cases\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"cases\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"cases\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.escalation_steps",
+    "label": "Create table \"escalation_steps\"",
+    "summary": "Creates table \"escalation_steps\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "table",
+        "name": "escalation_steps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"escalation_steps\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"escalation_steps\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"escalation_steps\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"escalation_steps\"",
+        "sql": "CREATE TABLE \"sentinel\".\"escalation_steps\" (\n  \"days\" int4 NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"kind\" text NOT NULL,\n  \"minutes\" int4,\n  \"points\" int4 NOT NULL,\n  \"serverId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"escalation_steps_kind_check_9206fe05\" CHECK (\"kind\" IN ('warning', 'timeout', 'kick', 'ban'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"escalation_steps\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"escalation_steps\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"escalation_steps\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.settings",
+    "label": "Create table \"settings\"",
+    "summary": "Creates table \"settings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "table",
+        "name": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"settings\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"settings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"settings\"",
+        "sql": "CREATE TABLE \"sentinel\".\"settings\" (\n  \"channelId\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"serverId\" text NOT NULL,\n  PRIMARY KEY (\"serverId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"settings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"settings\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"settings\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.appeals.appeals_caseId_key",
+    "label": "Add unique constraint on \"appeals\" (caseId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "unique",
+        "name": "appeals_caseId_key",
+        "table": "appeals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"appeals_caseId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "appeals_caseId_key",
+          "sentinel",
+          "\"sentinel\".\"appeals\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"appeals_caseId_key\" on \"appeals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"appeals_caseId_key\"",
+        "sql": "ALTER TABLE \"sentinel\".\"appeals\" ADD CONSTRAINT \"appeals_caseId_key\" UNIQUE (\"caseId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"appeals_caseId_key\" exists on (caseId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "appeals_caseId_key",
+          "sentinel",
+          "\"sentinel\".\"appeals\"",
+          "u",
+          "[\"caseId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.case_events.case_events_entryId_key",
+    "label": "Add unique constraint on \"case_events\" (entryId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "unique",
+        "name": "case_events_entryId_key",
+        "table": "case_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"case_events_entryId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "case_events_entryId_key",
+          "sentinel",
+          "\"sentinel\".\"case_events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"case_events_entryId_key\" on \"case_events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"case_events_entryId_key\"",
+        "sql": "ALTER TABLE \"sentinel\".\"case_events\" ADD CONSTRAINT \"case_events_entryId_key\" UNIQUE (\"entryId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"case_events_entryId_key\" exists on (entryId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "case_events_entryId_key",
+          "sentinel",
+          "\"sentinel\".\"case_events\"",
+          "u",
+          "[\"entryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.cases.cases_serverId_number_key",
+    "label": "Add unique constraint on \"cases\" (serverId, number)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "unique",
+        "name": "cases_serverId_number_key",
+        "table": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cases_serverId_number_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cases_serverId_number_key",
+          "sentinel",
+          "\"sentinel\".\"cases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cases_serverId_number_key\" on \"cases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"cases_serverId_number_key\"",
+        "sql": "ALTER TABLE \"sentinel\".\"cases\" ADD CONSTRAINT \"cases_serverId_number_key\" UNIQUE (\"serverId\", \"number\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"cases_serverId_number_key\" exists on (serverId, number)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "cases_serverId_number_key",
+          "sentinel",
+          "\"sentinel\".\"cases\"",
+          "u",
+          "[\"serverId\",\"number\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.escalation_steps.escalation_steps_serverId_points_key",
+    "label": "Add unique constraint on \"escalation_steps\" (serverId, points)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "unique",
+        "name": "escalation_steps_serverId_points_key",
+        "table": "escalation_steps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"escalation_steps_serverId_points_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "escalation_steps_serverId_points_key",
+          "sentinel",
+          "\"sentinel\".\"escalation_steps\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"escalation_steps_serverId_points_key\" on \"escalation_steps\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"escalation_steps_serverId_points_key\"",
+        "sql": "ALTER TABLE \"sentinel\".\"escalation_steps\" ADD CONSTRAINT \"escalation_steps_serverId_points_key\" UNIQUE (\"serverId\", \"points\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"escalation_steps_serverId_points_key\" exists on (serverId, points)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "escalation_steps_serverId_points_key",
+          "sentinel",
+          "\"sentinel\".\"escalation_steps\"",
+          "u",
+          "[\"serverId\",\"points\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.case_events.case_events_caseId_idx_f7093793",
+    "label": "Create index \"case_events_caseId_idx_f7093793\" on \"case_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "index",
+        "name": "case_events_caseId_idx_f7093793",
+        "table": "case_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"case_events_caseId_idx_f7093793\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"case_events_caseId_idx_f7093793\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"case_events_caseId_idx_f7093793\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"case_events_caseId_idx_f7093793\"",
+        "sql": "CREATE INDEX \"case_events_caseId_idx_f7093793\" ON \"sentinel\".\"case_events\" (\"caseId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"case_events_caseId_idx_f7093793\" exists on \"case_events\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"case_events_caseId_idx_f7093793\"",
+          "i",
+          "I",
+          "\"sentinel\".\"case_events\"",
+          "btree",
+          "[\"caseId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.cases.cases_memberId_idx_76b3c263",
+    "label": "Create index \"cases_memberId_idx_76b3c263\" on \"cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "index",
+        "name": "cases_memberId_idx_76b3c263",
+        "table": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"cases_memberId_idx_76b3c263\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"cases_memberId_idx_76b3c263\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"cases_memberId_idx_76b3c263\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"cases_memberId_idx_76b3c263\"",
+        "sql": "CREATE INDEX \"cases_memberId_idx_76b3c263\" ON \"sentinel\".\"cases\" (\"memberId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"cases_memberId_idx_76b3c263\" exists on \"cases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"cases_memberId_idx_76b3c263\"",
+          "i",
+          "I",
+          "\"sentinel\".\"cases\"",
+          "btree",
+          "[\"memberId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.cases.cases_serverId_idx_cfc44675",
+    "label": "Create index \"cases_serverId_idx_cfc44675\" on \"cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "index",
+        "name": "cases_serverId_idx_cfc44675",
+        "table": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"cases_serverId_idx_cfc44675\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"cases_serverId_idx_cfc44675\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"cases_serverId_idx_cfc44675\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"cases_serverId_idx_cfc44675\"",
+        "sql": "CREATE INDEX \"cases_serverId_idx_cfc44675\" ON \"sentinel\".\"cases\" (\"serverId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"cases_serverId_idx_cfc44675\" exists on \"cases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"cases_serverId_idx_cfc44675\"",
+          "i",
+          "I",
+          "\"sentinel\".\"cases\"",
+          "btree",
+          "[\"serverId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.cases.cases_serverId_memberId_idx_5cf6b24b",
+    "label": "Create index \"cases_serverId_memberId_idx_5cf6b24b\" on \"cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "index",
+        "name": "cases_serverId_memberId_idx_5cf6b24b",
+        "table": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"cases_serverId_memberId_idx_5cf6b24b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"cases_serverId_memberId_idx_5cf6b24b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"cases_serverId_memberId_idx_5cf6b24b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"cases_serverId_memberId_idx_5cf6b24b\"",
+        "sql": "CREATE INDEX \"cases_serverId_memberId_idx_5cf6b24b\" ON \"sentinel\".\"cases\" (\"serverId\", \"memberId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"cases_serverId_memberId_idx_5cf6b24b\" exists on \"cases\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"cases_serverId_memberId_idx_5cf6b24b\"",
+          "i",
+          "I",
+          "\"sentinel\".\"cases\"",
+          "btree",
+          "[\"serverId\",\"memberId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.escalation_steps.escalation_steps_serverId_idx_cfc44675",
+    "label": "Create index \"escalation_steps_serverId_idx_cfc44675\" on \"escalation_steps\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "index",
+        "name": "escalation_steps_serverId_idx_cfc44675",
+        "table": "escalation_steps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"escalation_steps_serverId_idx_cfc44675\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"escalation_steps_serverId_idx_cfc44675\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"escalation_steps_serverId_idx_cfc44675\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"escalation_steps_serverId_idx_cfc44675\"",
+        "sql": "CREATE INDEX \"escalation_steps_serverId_idx_cfc44675\" ON \"sentinel\".\"escalation_steps\" (\"serverId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"escalation_steps_serverId_idx_cfc44675\" exists on \"escalation_steps\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"escalation_steps_serverId_idx_cfc44675\"",
+          "i",
+          "I",
+          "\"sentinel\".\"escalation_steps\"",
+          "btree",
+          "[\"serverId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.appeals.appeals_caseId_fkey",
+    "label": "Add foreign key \"appeals_caseId_fkey\" on \"appeals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "foreignKey",
+        "name": "appeals_caseId_fkey",
+        "table": "appeals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"appeals_caseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "appeals_caseId_fkey",
+          "sentinel",
+          "\"sentinel\".\"appeals\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"appeals_caseId_fkey\" on \"appeals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"appeals_caseId_fkey\"",
+        "sql": "ALTER TABLE \"sentinel\".\"appeals\"\nADD CONSTRAINT \"appeals_caseId_fkey\"\nFOREIGN KEY (\"caseId\")\nREFERENCES \"sentinel\".\"cases\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"appeals_caseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "appeals_caseId_fkey",
+          "sentinel",
+          "\"sentinel\".\"appeals\"",
+          "f",
+          "[\"caseId\"]",
+          "\"sentinel\".\"cases\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.case_events.case_events_caseId_fkey",
+    "label": "Add foreign key \"case_events_caseId_fkey\" on \"case_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "foreignKey",
+        "name": "case_events_caseId_fkey",
+        "table": "case_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"case_events_caseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "case_events_caseId_fkey",
+          "sentinel",
+          "\"sentinel\".\"case_events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"case_events_caseId_fkey\" on \"case_events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"case_events_caseId_fkey\"",
+        "sql": "ALTER TABLE \"sentinel\".\"case_events\"\nADD CONSTRAINT \"case_events_caseId_fkey\"\nFOREIGN KEY (\"caseId\")\nREFERENCES \"sentinel\".\"cases\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"case_events_caseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "case_events_caseId_fkey",
+          "sentinel",
+          "\"sentinel\".\"case_events\"",
+          "f",
+          "[\"caseId\"]",
+          "\"sentinel\".\"cases\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.cases.cases_serverId_fkey",
+    "label": "Add foreign key \"cases_serverId_fkey\" on \"cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "foreignKey",
+        "name": "cases_serverId_fkey",
+        "table": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"cases_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cases_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"cases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"cases_serverId_fkey\" on \"cases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"cases_serverId_fkey\"",
+        "sql": "ALTER TABLE \"sentinel\".\"cases\"\nADD CONSTRAINT \"cases_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"cases_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "cases_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"cases\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.escalation_steps.escalation_steps_serverId_fkey",
+    "label": "Add foreign key \"escalation_steps_serverId_fkey\" on \"escalation_steps\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "foreignKey",
+        "name": "escalation_steps_serverId_fkey",
+        "table": "escalation_steps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"escalation_steps_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "escalation_steps_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"escalation_steps\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"escalation_steps_serverId_fkey\" on \"escalation_steps\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"escalation_steps_serverId_fkey\"",
+        "sql": "ALTER TABLE \"sentinel\".\"escalation_steps\"\nADD CONSTRAINT \"escalation_steps_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"escalation_steps_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "escalation_steps_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"escalation_steps\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.settings.settings_serverId_fkey",
+    "label": "Add foreign key \"settings_serverId_fkey\" on \"settings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "foreignKey",
+        "name": "settings_serverId_fkey",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"settings_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "settings_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"settings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"settings_serverId_fkey\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"settings_serverId_fkey\"",
+        "sql": "ALTER TABLE \"sentinel\".\"settings\"\nADD CONSTRAINT \"settings_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"settings_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "settings_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"settings\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

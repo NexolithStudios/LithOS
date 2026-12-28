@@ -4,7 +4,9 @@ import { actorOf } from "../../../platform/discord/actorOf.ts";
 import { answer } from "../../../platform/discord/answer.ts";
 import type { Feature } from "../../../platform/discord/feature.ts";
 import { shorten, text } from "../../../platform/discord/panel.ts";
-import { ago, choice, command, lines, link, optionalProjectOption } from "../../core/index.ts";
+import { ago, lines, link } from "../../../platform/discord/format.ts";
+import { choice, command } from "../../../platform/discord/command.ts";
+import { optionalProjectOption } from "../../core/index.ts";
 import type { Activity, ActivityView } from "../services/createActivity.ts";
 import { safe } from "./newsCard.ts";
 

@@ -19,6 +19,9 @@ const testers = {
   roles: ["administrator", "developer", "tester"],
   team: ["lead", "developer", "tester"],
 } as const;
+const guards = {
+  roles: ["administrator", "moderator"],
+} as const;
 const insiders = {
   roles: ["administrator", "developer", "moderator", "tester"],
   team: ["lead", "developer", "tester"],
@@ -37,6 +40,8 @@ const list = {
   "testing.join": { action: "give test feedback", ...testers },
   "docs.read": { action: "read internal documents", ...insiders },
   "docs.write": { action: "write internal documents", ...makers },
+  "members.moderate": { action: "moderate members", ...guards },
+  "members.remove": { action: "kick and ban members", ...guards },
 } as const satisfies Record<string, PermissionInfo>;
 
 export type Permission = keyof typeof list;

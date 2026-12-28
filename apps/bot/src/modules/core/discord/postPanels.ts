@@ -4,7 +4,7 @@ import { button, note, row, text } from "../../../platform/discord/panel.ts";
 import { postKinds, type PostKind } from "../domain/labels.ts";
 import { MAX_BODY, type Post } from "../services/createPosts.ts";
 import type { Project } from "../services/createProjects.ts";
-import { ago } from "./format.ts";
+import { ago } from "../../../platform/discord/format.ts";
 
 /** What everyone sees once it is published. */
 export function publicPost(post: Post, pingRoleId: string | null = null): ContainerBuilder {

@@ -6,7 +6,7 @@ import { itemKey } from "../domain/itemKey.ts";
 import { optionsOf, severities, type ReportKind } from "../domain/labels.ts";
 import type { Project } from "../services/createProjects.ts";
 import type { Report } from "../services/createReports.ts";
-import { ago, facts, lines, link } from "./format.ts";
+import { ago, facts, lines, link } from "../../../platform/discord/format.ts";
 
 const WORDS = {
   bug: { name: "Bug", vote: "I have this too", finish: "Fixed" },

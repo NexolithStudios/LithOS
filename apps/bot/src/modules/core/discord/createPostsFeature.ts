@@ -9,7 +9,8 @@ import type { PostKind } from "../domain/labels.ts";
 import { postChannels, type PostInput, type Posts } from "../services/createPosts.ts";
 import type { Projects } from "../services/createProjects.ts";
 import { confirmPanel } from "./confirmPanel.ts";
-import { choice, command, projectOption, suggestProjects } from "./options.ts";
+import { choice, command } from "../../../platform/discord/command.ts";
+import { projectOption, suggestProjects } from "./options.ts";
 import * as panels from "./postPanels.ts";
 
 interface Services {

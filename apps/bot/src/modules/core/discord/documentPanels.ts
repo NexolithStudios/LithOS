@@ -3,7 +3,7 @@ import { form, textField } from "../../../platform/discord/form.ts";
 import { button, picker, row, shorten, text } from "../../../platform/discord/panel.ts";
 import type { Document, Documents } from "../services/createDocuments.ts";
 import type { Project } from "../services/createProjects.ts";
-import { ago, lines } from "./format.ts";
+import { ago, lines } from "../../../platform/discord/format.ts";
 
 type Revision = Awaited<ReturnType<Documents["history"]>>[number];
 

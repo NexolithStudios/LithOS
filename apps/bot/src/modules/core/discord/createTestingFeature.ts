@@ -5,7 +5,8 @@ import type { Feature } from "../../../platform/discord/feature.ts";
 import { demandPosting } from "../../../platform/discord/ownPermissions.ts";
 import type { Projects } from "../services/createProjects.ts";
 import type { Testing } from "../services/createTesting.ts";
-import { choice, command, projectOption, suggestProjects } from "./options.ts";
+import { choice, command } from "../../../platform/discord/command.ts";
+import { projectOption, suggestProjects } from "./options.ts";
 import * as panels from "./testingPanels.ts";
 
 interface Services {

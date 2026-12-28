@@ -4,9 +4,21 @@
   "target": "postgres",
   "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
+    "appeals": {
+      "model": "Appeal",
+      "namespace": "sentinel"
+    },
     "audit_log": {
       "model": "AuditEntry",
       "namespace": "platform"
+    },
+    "case_events": {
+      "model": "CaseEvent",
+      "namespace": "sentinel"
+    },
+    "cases": {
+      "model": "Case",
+      "namespace": "sentinel"
     },
     "document_revisions": {
       "model": "DocumentRevision",
@@ -15,6 +27,10 @@
     "documents": {
       "model": "Document",
       "namespace": "core"
+    },
+    "escalation_steps": {
+      "model": "EscalationStep",
+      "namespace": "sentinel"
     },
     "feeds": {
       "model": "Feed",
@@ -75,6 +91,10 @@
     "servers": {
       "model": "Server",
       "namespace": "platform"
+    },
+    "settings": {
+      "model": "Settings",
+      "namespace": "sentinel"
     },
     "studios": {
       "model": "Studio",
@@ -2498,6 +2518,82 @@
       },
       "public": {
         "enum": {
+          "AppealStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "waiting",
+                "value": "waiting"
+              },
+              {
+                "name": "accepted",
+                "value": "accepted"
+              },
+              {
+                "name": "declined",
+                "value": "declined"
+              }
+            ]
+          },
+          "CaseKind": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "warning",
+                "value": "warning"
+              },
+              {
+                "name": "timeout",
+                "value": "timeout"
+              },
+              {
+                "name": "kick",
+                "value": "kick"
+              },
+              {
+                "name": "ban",
+                "value": "ban"
+              }
+            ]
+          },
+          "CaseSource": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "command",
+                "value": "command"
+              },
+              {
+                "name": "discord",
+                "value": "discord"
+              },
+              {
+                "name": "escalation",
+                "value": "escalation"
+              }
+            ]
+          },
+          "CaseStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "attempted",
+                "value": "attempted"
+              },
+              {
+                "name": "active",
+                "value": "active"
+              },
+              {
+                "name": "done",
+                "value": "done"
+              },
+              {
+                "name": "revoked",
+                "value": "revoked"
+              }
+            ]
+          },
           "ChannelPurpose": {
             "codecId": "pg/text@1",
             "members": [
@@ -3170,6 +3266,642 @@
               },
               "namespaceId": "pulse",
               "table": "repositories"
+            }
+          }
+        }
+      },
+      "sentinel": {
+        "models": {
+          "Appeal": {
+            "fields": {
+              "answer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "caseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "decidedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reviewerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "AppealStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "text": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "case": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "caseId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Case",
+                  "namespace": "sentinel"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "answer": {
+                  "column": "answer"
+                },
+                "caseId": {
+                  "column": "caseId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "decidedAt": {
+                  "column": "decidedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "reviewerId": {
+                  "column": "reviewerId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "text": {
+                  "column": "text"
+                }
+              },
+              "namespaceId": "sentinel",
+              "table": "appeals"
+            }
+          },
+          "Case": {
+            "fields": {
+              "closedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "evidence": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CaseKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "memberId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "memberName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "moderatorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "number": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "points": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CaseSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CaseStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "told": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "appeal": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "caseId"
+                  ]
+                },
+                "to": {
+                  "model": "Appeal",
+                  "namespace": "sentinel"
+                }
+              },
+              "events": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "caseId"
+                  ]
+                },
+                "to": {
+                  "model": "CaseEvent",
+                  "namespace": "sentinel"
+                }
+              },
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "closedAt": {
+                  "column": "closedAt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "evidence": {
+                  "column": "evidence"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "memberId": {
+                  "column": "memberId"
+                },
+                "memberName": {
+                  "column": "memberName"
+                },
+                "moderatorId": {
+                  "column": "moderatorId"
+                },
+                "number": {
+                  "column": "number"
+                },
+                "points": {
+                  "column": "points"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "serverId": {
+                  "column": "serverId"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "told": {
+                  "column": "told"
+                }
+              },
+              "namespaceId": "sentinel",
+              "table": "cases"
+            }
+          },
+          "CaseEvent": {
+            "fields": {
+              "actorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "after": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "before": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "caseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "entryId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "summary": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "case": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "caseId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Case",
+                  "namespace": "sentinel"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actorId": {
+                  "column": "actorId"
+                },
+                "after": {
+                  "column": "after"
+                },
+                "before": {
+                  "column": "before"
+                },
+                "caseId": {
+                  "column": "caseId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "entryId": {
+                  "column": "entryId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "summary": {
+                  "column": "summary"
+                }
+              },
+              "namespaceId": "sentinel",
+              "table": "case_events"
+            }
+          },
+          "EscalationStep": {
+            "fields": {
+              "days": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CaseKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "minutes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "points": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "days": {
+                  "column": "days"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "minutes": {
+                  "column": "minutes"
+                },
+                "points": {
+                  "column": "points"
+                },
+                "serverId": {
+                  "column": "serverId"
+                }
+              },
+              "namespaceId": "sentinel",
+              "table": "escalation_steps"
+            }
+          },
+          "Settings": {
+            "fields": {
+              "channelId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "channelId": {
+                  "column": "channelId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "serverId": {
+                  "column": "serverId"
+                }
+              },
+              "namespaceId": "sentinel",
+              "table": "settings"
             }
           }
         }
@@ -5258,6 +5990,40 @@
         "entries": {
           "table": {},
           "valueSet": {
+            "AppealStatus": {
+              "kind": "valueSet",
+              "values": [
+                "waiting",
+                "accepted",
+                "declined"
+              ]
+            },
+            "CaseKind": {
+              "kind": "valueSet",
+              "values": [
+                "warning",
+                "timeout",
+                "kick",
+                "ban"
+              ]
+            },
+            "CaseSource": {
+              "kind": "valueSet",
+              "values": [
+                "command",
+                "discord",
+                "escalation"
+              ]
+            },
+            "CaseStatus": {
+              "kind": "valueSet",
+              "values": [
+                "attempted",
+                "active",
+                "done",
+                "revoked"
+              ]
+            },
             "ChannelPurpose": {
               "kind": "valueSet",
               "values": [
@@ -5725,12 +6491,576 @@
         },
         "id": "pulse",
         "kind": "postgres-schema"
+      },
+      "sentinel": {
+        "entries": {
+          "table": {
+            "appeals": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('waiting', 'accepted', 'declined')",
+                  "name": "appeals_status_check_55b4ff72",
+                  "prefix": "appeals_status_check"
+                }
+              ],
+              "columns": {
+                "answer": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "caseId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "decidedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "reviewerId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "waiting"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "AppealStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "text": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "caseId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "caseId"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "appeals"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "cases"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "caseId"
+                  ]
+                }
+              ]
+            },
+            "case_events": {
+              "columns": {
+                "actorId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "after": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "before": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "caseId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "entryId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "summary": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "case_events_caseId_idx_f7093793"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "caseId"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "case_events"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "cases"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "caseId"
+                  ],
+                  "name": "case_events_caseId_idx_f7093793",
+                  "prefix": "case_events_caseId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "entryId"
+                  ]
+                }
+              ]
+            },
+            "cases": {
+              "checks": [
+                {
+                  "expression": "\"kind\" IN ('warning', 'timeout', 'kick', 'ban')",
+                  "name": "cases_kind_check_9206fe05",
+                  "prefix": "cases_kind_check"
+                },
+                {
+                  "expression": "\"source\" IN ('command', 'discord', 'escalation')",
+                  "name": "cases_source_check_8d361e01",
+                  "prefix": "cases_source_check"
+                },
+                {
+                  "expression": "\"status\" IN ('attempted', 'active', 'done', 'revoked')",
+                  "name": "cases_status_check_3a7fc004",
+                  "prefix": "cases_status_check"
+                }
+              ],
+              "columns": {
+                "closedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "evidence": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "expiresAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CaseKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "memberId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "memberName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "moderatorId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "number": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "points": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CaseSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "attempted"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CaseStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "told": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "cases_serverId_idx_cfc44675"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "cases"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "memberId"
+                  ],
+                  "name": "cases_memberId_idx_76b3c263",
+                  "prefix": "cases_memberId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "serverId"
+                  ],
+                  "name": "cases_serverId_idx_cfc44675",
+                  "prefix": "cases_serverId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "serverId",
+                    "memberId"
+                  ],
+                  "name": "cases_serverId_memberId_idx_5cf6b24b",
+                  "prefix": "cases_serverId_memberId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "serverId",
+                    "number"
+                  ]
+                }
+              ]
+            },
+            "escalation_steps": {
+              "checks": [
+                {
+                  "expression": "\"kind\" IN ('warning', 'timeout', 'kick', 'ban')",
+                  "name": "escalation_steps_kind_check_9206fe05",
+                  "prefix": "escalation_steps_kind_check"
+                }
+              ],
+              "columns": {
+                "days": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CaseKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "minutes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "points": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "escalation_steps_serverId_idx_cfc44675"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "escalation_steps"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "serverId"
+                  ],
+                  "name": "escalation_steps_serverId_idx_cfc44675",
+                  "prefix": "escalation_steps_serverId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "serverId",
+                    "points"
+                  ]
+                }
+              ]
+            },
+            "settings": {
+              "columns": {
+                "channelId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "settings"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "serverId"
+                ]
+              },
+              "uniques": []
+            }
+          }
+        },
+        "id": "sentinel",
+        "kind": "postgres-schema"
       }
     },
-    "storageHash": "5d194d2ddbab3027c732c1f7907e9e40eb94d6c9d3b6e0a05efa7620e3499c89"
+    "storageHash": "495d55b74a787737492b8dfa1221d6723e9a84bbc4baef38062f51a0db9f59ad"
   },
   "execution": {
-    "executionHash": "6a03e541a3f7ce69ad217ab721e3d7513fa5de92299b03227f50c040ced2c557",
+    "executionHash": "46be4f2c1b5030e3def61fa38969e8def3da4af0ea64cc32f87407cba2fe87fd",
     "mutations": {
       "defaults": [
         {
@@ -5962,6 +7292,50 @@
             "entry": "repositories",
             "field": "id",
             "namespace": "pulse"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "appeals",
+            "field": "id",
+            "namespace": "sentinel"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "case_events",
+            "field": "id",
+            "namespace": "sentinel"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "cases",
+            "field": "id",
+            "namespace": "sentinel"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "escalation_steps",
+            "field": "id",
+            "namespace": "sentinel"
           }
         }
       ]

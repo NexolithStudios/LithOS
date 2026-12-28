@@ -16,14 +16,9 @@ import type { TaskPriority, TaskStatus } from "../domain/labels.ts";
 import type { Milestones } from "../services/createMilestones.ts";
 import type { Projects } from "../services/createProjects.ts";
 import type { TaskInput, Tasks } from "../services/createTasks.ts";
-import { messageAddress, messageLink } from "./messageAddress.ts";
-import {
-  choice,
-  command,
-  optionalProjectOption,
-  projectOption,
-  suggestProjects,
-} from "./options.ts";
+import { messageAddress, messageLink } from "../../../platform/discord/messageAddress.ts";
+import { choice, command } from "../../../platform/discord/command.ts";
+import { optionalProjectOption, projectOption, suggestProjects } from "./options.ts";
 import * as panels from "./taskPanels.ts";
 
 interface Services {

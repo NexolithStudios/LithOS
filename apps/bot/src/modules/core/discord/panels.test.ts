@@ -8,7 +8,7 @@ import type { Report } from "../services/createReports.ts";
 import { MAX_ASSIGNEES, type Task } from "../services/createTasks.ts";
 import type { TestSession } from "../services/createTesting.ts";
 import * as documentPanels from "./documentPanels.ts";
-import { link } from "./format.ts";
+import { link } from "../../../platform/discord/format.ts";
 import * as postPanels from "./postPanels.ts";
 import * as projectPanels from "./projectPanels.ts";
 import * as reportPanels from "./reportPanels.ts";

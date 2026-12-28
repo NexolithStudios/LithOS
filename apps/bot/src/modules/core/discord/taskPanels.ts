@@ -13,7 +13,7 @@ import { optionsOf, taskPriorities, taskStatuses } from "../domain/labels.ts";
 import type { Milestone } from "../services/createMilestones.ts";
 import type { Project } from "../services/createProjects.ts";
 import { MAX_ASSIGNEES, type Task } from "../services/createTasks.ts";
-import { ago, day, facts, lines, people } from "./format.ts";
+import { ago, day, facts, lines, people } from "../../../platform/discord/format.ts";
 
 const PAGE = 10;
 const MAX_DETAILS = 2_500;

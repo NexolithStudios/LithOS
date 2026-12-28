@@ -3,7 +3,7 @@ import { actorOf } from "../../../platform/discord/actorOf.ts";
 import { answer, save } from "../../../platform/discord/answer.ts";
 import type { Feature } from "../../../platform/discord/feature.ts";
 import type { Studio } from "../services/createStudio.ts";
-import { command } from "./options.ts";
+import { command } from "../../../platform/discord/command.ts";
 import { studioForm, studioPanel } from "./studioPanels.ts";
 
 export function createStudioFeature({

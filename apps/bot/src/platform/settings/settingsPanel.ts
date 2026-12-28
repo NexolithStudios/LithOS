@@ -7,11 +7,12 @@ import {
   time,
 } from "discord.js";
 import type { Override } from "../access/decide.ts";
+import type { SettingsView } from "./createServerSettings.ts";
 import { defaultsOf, permissions } from "../access/permissions.ts";
 import { studioRoles, type StudioRole } from "../access/studioRoles.ts";
 import { mention } from "../access/subject.ts";
 import { row, text } from "../discord/panel.ts";
-import type { SettingsView } from "./createServerSettings.ts";
+import { plain } from "../discord/format.ts";
 
 const SHOWN_OVERRIDES = 15;
 
@@ -68,7 +69,7 @@ export function settingsPanel(view: SettingsView): ContainerBuilder {
   const hidden = overrides.length - exceptions.length;
   if (hidden > 0) exceptions.push(`- and ${hidden} more`);
   const history = changes.map(({ createdAt, actorId, summary }) => {
-    return `- ${time(createdAt, TimestampStyles.RelativeTime)} <@${actorId}> ${summary}`;
+    return `- ${time(createdAt, TimestampStyles.RelativeTime)} <@${actorId}> ${plain(summary)}`;
   });
   return panel
     .addSeparatorComponents((separator) => separator)

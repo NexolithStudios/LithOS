@@ -3,7 +3,7 @@ import { text } from "../../../platform/discord/panel.ts";
 import { itemKey } from "../domain/itemKey.ts";
 import { postKinds } from "../domain/labels.ts";
 import type { Summary } from "../services/createSummaries.ts";
-import { lines, people } from "./format.ts";
+import { lines, people } from "../../../platform/discord/format.ts";
 
 /** What a project's team gets to read every Monday. */
 export function summaryPanel({ project, done, published, reports, openTasks }: Summary) {

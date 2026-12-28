@@ -9,7 +9,8 @@ import type { Documents } from "../services/createDocuments.ts";
 import type { Projects } from "../services/createProjects.ts";
 import { confirmPanel } from "./confirmPanel.ts";
 import * as panels from "./documentPanels.ts";
-import { choice, command, optionalProjectOption, suggestProjects } from "./options.ts";
+import { choice, command } from "../../../platform/discord/command.ts";
+import { optionalProjectOption, suggestProjects } from "./options.ts";
 
 interface Services {
   readonly access: Access;

@@ -21,7 +21,7 @@ import type { Reports } from "../services/createReports.ts";
 import { createSummaries } from "../services/createSummaries.ts";
 import type { Tasks } from "../services/createTasks.ts";
 import type { Testing } from "../services/createTesting.ts";
-import { people } from "./format.ts";
+import { people } from "../../../platform/discord/format.ts";
 import { publicPost, releaseOffer } from "./postPanels.ts";
 import { reportCard } from "./reportPanels.ts";
 import { summaryPanel } from "./summaryPanel.ts";

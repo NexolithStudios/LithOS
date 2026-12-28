@@ -3,7 +3,8 @@ import { form, textField } from "../../../platform/discord/form.ts";
 import { button, picker, row, shorten, text } from "../../../platform/discord/panel.ts";
 import { projectStatuses } from "../domain/labels.ts";
 import type { Studio, StudioView } from "../services/createStudio.ts";
-import { day, lines, links } from "./format.ts";
+import { day, lines } from "../../../platform/discord/format.ts";
+import { links } from "./links.ts";
 import { reportKey } from "./reportPanels.ts";
 
 type StudioInfo = Awaited<ReturnType<Studio["info"]>>;

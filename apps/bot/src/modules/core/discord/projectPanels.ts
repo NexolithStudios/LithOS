@@ -20,7 +20,8 @@ import type { Milestone } from "../services/createMilestones.ts";
 import type { Post } from "../services/createPosts.ts";
 import type { Project } from "../services/createProjects.ts";
 import type { Teams } from "../services/createTeams.ts";
-import { ago, day, facts, lines, links, progressBar } from "./format.ts";
+import { ago, day, facts, lines, progressBar } from "../../../platform/discord/format.ts";
+import { links } from "./links.ts";
 
 type Member = Awaited<ReturnType<Teams["members"]>>[number];
 

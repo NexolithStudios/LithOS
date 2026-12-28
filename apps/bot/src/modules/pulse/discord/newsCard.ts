@@ -1,6 +1,6 @@
-import { escapeMarkdown, type ContainerBuilder } from "discord.js";
+import type { ContainerBuilder } from "discord.js";
 import { note, shorten } from "../../../platform/discord/panel.ts";
-import { facts, lines, link } from "../../core/index.ts";
+import { facts, lines, link, plain } from "../../../platform/discord/format.ts";
 import { commitList, type NewsState } from "../domain/news.ts";
 import type { SavedNews } from "../services/createNewsFeed.ts";
 
@@ -19,9 +19,8 @@ const COLORS: Readonly<Record<NewsState, number>> = {
 /** With several builds, the first of these that one of them is in decides the color. */
 const URGENCY = ["failed", "running", "stopped", "passed"] as const;
 
-/** Words from GitHub can hold anything. This way they can't pass for links or change the layout. */
-export const safe = (words: string) =>
-  escapeMarkdown(shorten(words, 100)).replace(/[[\]]/g, (bracket) => `\\${bracket}`);
+/** Words from GitHub can hold anything, and be of any length. */
+export const safe = (words: string) => plain(shorten(words, 100));
 
 /** One message per push, build, pull request, issue or release. It changes along with it. */
 export function newsCard(news: SavedNews): ContainerBuilder {

@@ -15,7 +15,8 @@ import type { Posts } from "../services/createPosts.ts";
 import type { Project, Projects } from "../services/createProjects.ts";
 import type { Studio } from "../services/createStudio.ts";
 import type { Teams } from "../services/createTeams.ts";
-import { choice, command, projectOption } from "./options.ts";
+import { choice, command } from "../../../platform/discord/command.ts";
+import { projectOption } from "./options.ts";
 import * as panels from "./projectPanels.ts";
 import { introduction } from "./studioPanels.ts";
 

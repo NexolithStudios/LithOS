@@ -1,0 +1,128 @@
+// use prisma-8
+
+/// What was done to a member.
+enum CaseKind {
+  @@type("pg/text@1")
+  warning = "warning"
+  timeout = "timeout"
+  kick = "kick"
+  ban = "ban"
+}
+
+/// Only bans and timeouts can be active. Everything else is done at once.
+enum CaseStatus {
+  @@type("pg/text@1")
+  attempted = "attempted"
+  active = "active"
+  done = "done"
+  revoked = "revoked"
+}
+
+/// How a case began: with a command, by hand in Discord, or because of too many points.
+enum CaseSource {
+  @@type("pg/text@1")
+  command = "command"
+  discord = "discord"
+  escalation = "escalation"
+}
+
+enum AppealStatus {
+  @@type("pg/text@1")
+  waiting = "waiting"
+  accepted = "accepted"
+  declined = "declined"
+}
+
+namespace sentinel {
+  model Settings {
+    serverId  String          @id
+    /// Where cases and appeals are posted.
+    channelId String?
+    /// Whatever was done by hand before this stays without a case.
+    createdAt DateTime        @default(now())
+    server    platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    @@map("settings")
+  }
+
+  model Case {
+    id          Uuid            @id @onCreate(uuid(7))
+    serverId    String
+    number      Int
+    kind        CaseKind
+    status      CaseStatus      @default(attempted)
+    source      CaseSource
+    memberId    String
+    /// Discord can't tell the name of someone who left, so it is kept here.
+    memberName  String
+    /// Empty when nobody knows who it was.
+    moderatorId String?
+    reason      String
+    /// Only warnings have any.
+    points      Int             @default(0)
+    /// When a ban or a timeout ends by itself.
+    expiresAt   DateTime?
+    /// The message that it is about. Deleted some time after the case is closed.
+    evidence    Jsonb?
+    /// Whether the member got a message about it.
+    told        Boolean         @default(false)
+    createdAt   DateTime        @default(now())
+    closedAt    DateTime?
+    server      platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    events      CaseEvent[]
+    appeal      Appeal?
+
+    @@unique([serverId, number])
+    @@index([serverId, memberId])
+    @@index([memberId])
+    @@map("cases")
+  }
+
+  /// What happened to a case after it was opened. Entries are only ever added.
+  model CaseEvent {
+    id        Uuid     @id @onCreate(uuid(7))
+    caseId    Uuid
+    /// Empty when the bot did it by itself.
+    actorId   String?
+    /// Completes a sentence that starts with a name: "Ada ...".
+    summary   String
+    before    String?
+    after     String?
+    /// The entry in Discord's audit log, for what was done by hand.
+    entryId   String?  @unique
+    createdAt DateTime @default(now())
+    case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+    @@index([caseId])
+    @@map("case_events")
+  }
+
+  /// What happens when a member has this many points from the last days.
+  model EscalationStep {
+    id       Uuid            @id @onCreate(uuid(7))
+    serverId String
+    points   Int
+    days     Int
+    kind     CaseKind
+    minutes  Int?
+    server   platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    @@unique([serverId, points])
+    @@map("escalation_steps")
+  }
+
+  model Appeal {
+    id         Uuid         @id @onCreate(uuid(7))
+    caseId     Uuid         @unique
+    text       String
+    status     AppealStatus @default(waiting)
+    reviewerId String?
+    answer     String?
+    createdAt  DateTime     @default(now())
+    decidedAt  DateTime?
+    case       Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+    @@map("appeals")
+  }
+}

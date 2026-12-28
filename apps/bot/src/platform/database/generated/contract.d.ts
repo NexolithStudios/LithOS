@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5d194d2ddbab3027c732c1f7907e9e40eb94d6c9d3b6e0a05efa7620e3499c89'>;
+  StorageHashBase<'495d55b74a787737492b8dfa1221d6723e9a84bbc4baef38062f51a0db9f59ad'>;
 export type ExecutionHash =
-  ExecutionHashBase<'6a03e541a3f7ce69ad217ab721e3d7513fa5de92299b03227f50c040ced2c557'>;
+  ExecutionHashBase<'46be4f2c1b5030e3def61fa38969e8def3da4af0ea64cc32f87407cba2fe87fd'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -414,6 +414,36 @@ type FieldTypeOverrides = {
       };
     };
   };
+  readonly sentinel: {
+    readonly models: {
+      readonly Appeal: {
+        readonly status: {
+          readonly output: 'waiting' | 'accepted' | 'declined';
+          readonly input: 'waiting' | 'accepted' | 'declined';
+        };
+      };
+      readonly Case: {
+        readonly kind: {
+          readonly output: 'warning' | 'timeout' | 'kick' | 'ban';
+          readonly input: 'warning' | 'timeout' | 'kick' | 'ban';
+        };
+        readonly source: {
+          readonly output: 'command' | 'discord' | 'escalation';
+          readonly input: 'command' | 'discord' | 'escalation';
+        };
+        readonly status: {
+          readonly output: 'attempted' | 'active' | 'done' | 'revoked';
+          readonly input: 'attempted' | 'active' | 'done' | 'revoked';
+        };
+      };
+      readonly EscalationStep: {
+        readonly kind: {
+          readonly output: 'warning' | 'timeout' | 'kick' | 'ban';
+          readonly input: 'warning' | 'timeout' | 'kick' | 'ban';
+        };
+      };
+    };
+  };
 };
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
@@ -546,6 +576,34 @@ type ColumnTypeOverrides = {
           | 'merged'
           | 'closed'
           | 'published';
+      };
+    };
+  };
+  readonly sentinel: {
+    readonly appeals: {
+      readonly status: {
+        readonly output: 'waiting' | 'accepted' | 'declined';
+        readonly input: 'waiting' | 'accepted' | 'declined';
+      };
+    };
+    readonly cases: {
+      readonly kind: {
+        readonly output: 'warning' | 'timeout' | 'kick' | 'ban';
+        readonly input: 'warning' | 'timeout' | 'kick' | 'ban';
+      };
+      readonly source: {
+        readonly output: 'command' | 'discord' | 'escalation';
+        readonly input: 'command' | 'discord' | 'escalation';
+      };
+      readonly status: {
+        readonly output: 'attempted' | 'active' | 'done' | 'revoked';
+        readonly input: 'attempted' | 'active' | 'done' | 'revoked';
+      };
+    };
+    readonly escalation_steps: {
+      readonly kind: {
+        readonly output: 'warning' | 'timeout' | 'kick' | 'ban';
+        readonly input: 'warning' | 'timeout' | 'kick' | 'ban';
       };
     };
   };
@@ -843,6 +901,69 @@ export namespace Models {
     project: core_Project;
     readonly [RelationKeys]?: 'feeds' | 'news' | 'project';
   };
+  export type sentinel_Appeal = {
+    answer: FieldOutputTypes['sentinel']['Appeal']['answer'];
+    caseId: FieldOutputTypes['sentinel']['Appeal']['caseId'];
+    createdAt: FieldOutputTypes['sentinel']['Appeal']['createdAt'];
+    decidedAt: FieldOutputTypes['sentinel']['Appeal']['decidedAt'];
+    id: FieldOutputTypes['sentinel']['Appeal']['id'];
+    reviewerId: FieldOutputTypes['sentinel']['Appeal']['reviewerId'];
+    status: FieldOutputTypes['sentinel']['Appeal']['status'];
+    text: FieldOutputTypes['sentinel']['Appeal']['text'];
+    case: sentinel_Case;
+    readonly [RelationKeys]?: 'case';
+  };
+  export type sentinel_Case = {
+    closedAt: FieldOutputTypes['sentinel']['Case']['closedAt'];
+    createdAt: FieldOutputTypes['sentinel']['Case']['createdAt'];
+    evidence: FieldOutputTypes['sentinel']['Case']['evidence'];
+    expiresAt: FieldOutputTypes['sentinel']['Case']['expiresAt'];
+    id: FieldOutputTypes['sentinel']['Case']['id'];
+    kind: FieldOutputTypes['sentinel']['Case']['kind'];
+    memberId: FieldOutputTypes['sentinel']['Case']['memberId'];
+    memberName: FieldOutputTypes['sentinel']['Case']['memberName'];
+    moderatorId: FieldOutputTypes['sentinel']['Case']['moderatorId'];
+    number: FieldOutputTypes['sentinel']['Case']['number'];
+    points: FieldOutputTypes['sentinel']['Case']['points'];
+    reason: FieldOutputTypes['sentinel']['Case']['reason'];
+    serverId: FieldOutputTypes['sentinel']['Case']['serverId'];
+    source: FieldOutputTypes['sentinel']['Case']['source'];
+    status: FieldOutputTypes['sentinel']['Case']['status'];
+    told: FieldOutputTypes['sentinel']['Case']['told'];
+    appeal: sentinel_Appeal | null;
+    events: sentinel_CaseEvent[];
+    server: platform_Server;
+    readonly [RelationKeys]?: 'appeal' | 'events' | 'server';
+  };
+  export type sentinel_CaseEvent = {
+    actorId: FieldOutputTypes['sentinel']['CaseEvent']['actorId'];
+    after: FieldOutputTypes['sentinel']['CaseEvent']['after'];
+    before: FieldOutputTypes['sentinel']['CaseEvent']['before'];
+    caseId: FieldOutputTypes['sentinel']['CaseEvent']['caseId'];
+    createdAt: FieldOutputTypes['sentinel']['CaseEvent']['createdAt'];
+    entryId: FieldOutputTypes['sentinel']['CaseEvent']['entryId'];
+    id: FieldOutputTypes['sentinel']['CaseEvent']['id'];
+    summary: FieldOutputTypes['sentinel']['CaseEvent']['summary'];
+    case: sentinel_Case;
+    readonly [RelationKeys]?: 'case';
+  };
+  export type sentinel_EscalationStep = {
+    days: FieldOutputTypes['sentinel']['EscalationStep']['days'];
+    id: FieldOutputTypes['sentinel']['EscalationStep']['id'];
+    kind: FieldOutputTypes['sentinel']['EscalationStep']['kind'];
+    minutes: FieldOutputTypes['sentinel']['EscalationStep']['minutes'];
+    points: FieldOutputTypes['sentinel']['EscalationStep']['points'];
+    serverId: FieldOutputTypes['sentinel']['EscalationStep']['serverId'];
+    server: platform_Server;
+    readonly [RelationKeys]?: 'server';
+  };
+  export type sentinel_Settings = {
+    channelId: FieldOutputTypes['sentinel']['Settings']['channelId'];
+    createdAt: FieldOutputTypes['sentinel']['Settings']['createdAt'];
+    serverId: FieldOutputTypes['sentinel']['Settings']['serverId'];
+    server: platform_Server;
+    readonly [RelationKeys]?: 'server';
+  };
 }
 
 export declare const models: {
@@ -875,6 +996,13 @@ export declare const models: {
     Feed: Models.pulse_Feed;
     News: Models.pulse_News;
     Repository: Models.pulse_Repository;
+  };
+  sentinel: {
+    Appeal: Models.sentinel_Appeal;
+    Case: Models.sentinel_Case;
+    CaseEvent: Models.sentinel_CaseEvent;
+    EscalationStep: Models.sentinel_EscalationStep;
+    Settings: Models.sentinel_Settings;
   };
 };
 
@@ -2461,6 +2589,22 @@ type ContractBase = Omit<
         readonly entries: {
           readonly table: {};
           readonly valueSet: {
+            readonly AppealStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['waiting', 'accepted', 'declined'];
+            };
+            readonly CaseKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['warning', 'timeout', 'kick', 'ban'];
+            };
+            readonly CaseSource: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['command', 'discord', 'escalation'];
+            };
+            readonly CaseStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['attempted', 'active', 'done', 'revoked'];
+            };
             readonly ChannelPurpose: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -2793,6 +2937,425 @@ type ContractBase = Omit<
           };
         };
       };
+      readonly sentinel: {
+        readonly id: 'sentinel';
+        readonly kind: 'postgres-schema';
+        readonly entries: {
+          readonly table: {
+            readonly appeals: {
+              columns: {
+                readonly answer: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly caseId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly decidedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reviewerId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'waiting'>;
+                  };
+                  readonly many: false;
+                };
+                readonly text: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['caseId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'appeals';
+                    readonly columns: readonly ['caseId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'cases';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly case_events: {
+              columns: {
+                readonly actorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly after: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly before: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly caseId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly entryId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly summary: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['entryId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'case_events_caseId_idx_f7093793';
+                  readonly prefix: 'case_events_caseId_idx';
+                  readonly columns: readonly ['caseId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'case_events';
+                    readonly columns: readonly ['caseId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'cases';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly cases: {
+              columns: {
+                readonly closedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly evidence: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly memberId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly memberName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly moderatorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly number: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly points: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly serverId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'attempted'>;
+                  };
+                  readonly many: false;
+                };
+                readonly told: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['serverId', 'number'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'cases_memberId_idx_76b3c263';
+                  readonly prefix: 'cases_memberId_idx';
+                  readonly columns: readonly ['memberId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'cases_serverId_idx_cfc44675';
+                  readonly prefix: 'cases_serverId_idx';
+                  readonly columns: readonly ['serverId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'cases_serverId_memberId_idx_5cf6b24b';
+                  readonly prefix: 'cases_serverId_memberId_idx';
+                  readonly columns: readonly ['serverId', 'memberId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'cases';
+                    readonly columns: readonly ['serverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'servers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly escalation_steps: {
+              columns: {
+                readonly days: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly minutes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly points: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly serverId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['serverId', 'points'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'escalation_steps_serverId_idx_cfc44675';
+                  readonly prefix: 'escalation_steps_serverId_idx';
+                  readonly columns: readonly ['serverId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'escalation_steps';
+                    readonly columns: readonly ['serverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'servers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly settings: {
+              columns: {
+                readonly channelId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly serverId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['serverId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'settings';
+                    readonly columns: readonly ['serverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'servers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+          };
+        };
+      };
     };
     readonly storageHash: StorageHash;
   }>,
@@ -2801,15 +3364,25 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly appeals: { readonly namespace: 'sentinel' & NamespaceId; readonly model: 'Appeal' };
     readonly audit_log: {
       readonly namespace: 'platform' & NamespaceId;
       readonly model: 'AuditEntry';
     };
+    readonly case_events: {
+      readonly namespace: 'sentinel' & NamespaceId;
+      readonly model: 'CaseEvent';
+    };
+    readonly cases: { readonly namespace: 'sentinel' & NamespaceId; readonly model: 'Case' };
     readonly document_revisions: {
       readonly namespace: 'core' & NamespaceId;
       readonly model: 'DocumentRevision';
     };
     readonly documents: { readonly namespace: 'core' & NamespaceId; readonly model: 'Document' };
+    readonly escalation_steps: {
+      readonly namespace: 'sentinel' & NamespaceId;
+      readonly model: 'EscalationStep';
+    };
     readonly feeds: { readonly namespace: 'pulse' & NamespaceId; readonly model: 'Feed' };
     readonly jobs: { readonly namespace: 'platform' & NamespaceId; readonly model: 'Job' };
     readonly milestones: { readonly namespace: 'core' & NamespaceId; readonly model: 'Milestone' };
@@ -2846,6 +3419,7 @@ type ContractBase = Omit<
       readonly model: 'RoleBinding';
     };
     readonly servers: { readonly namespace: 'platform' & NamespaceId; readonly model: 'Server' };
+    readonly settings: { readonly namespace: 'sentinel' & NamespaceId; readonly model: 'Settings' };
     readonly studios: { readonly namespace: 'core' & NamespaceId; readonly model: 'Studio' };
     readonly task_assignees: {
       readonly namespace: 'core' & NamespaceId;
@@ -4316,6 +4890,40 @@ type ContractBase = Omit<
       readonly public: {
         readonly models: Record<string, never>;
         readonly enum: {
+          readonly AppealStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'waiting'; readonly value: 'waiting' },
+              { readonly name: 'accepted'; readonly value: 'accepted' },
+              { readonly name: 'declined'; readonly value: 'declined' },
+            ];
+          };
+          readonly CaseKind: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'warning'; readonly value: 'warning' },
+              { readonly name: 'timeout'; readonly value: 'timeout' },
+              { readonly name: 'kick'; readonly value: 'kick' },
+              { readonly name: 'ban'; readonly value: 'ban' },
+            ];
+          };
+          readonly CaseSource: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'command'; readonly value: 'command' },
+              { readonly name: 'discord'; readonly value: 'discord' },
+              { readonly name: 'escalation'; readonly value: 'escalation' },
+            ];
+          };
+          readonly CaseStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'attempted'; readonly value: 'attempted' },
+              { readonly name: 'active'; readonly value: 'active' },
+              { readonly name: 'done'; readonly value: 'done' },
+              { readonly name: 'revoked'; readonly value: 'revoked' },
+            ];
+          };
           readonly ChannelPurpose: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -4449,6 +5057,28 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly AppealStatus: readonly [
+            { readonly name: 'waiting'; readonly value: 'waiting' },
+            { readonly name: 'accepted'; readonly value: 'accepted' },
+            { readonly name: 'declined'; readonly value: 'declined' },
+          ];
+          readonly CaseKind: readonly [
+            { readonly name: 'warning'; readonly value: 'warning' },
+            { readonly name: 'timeout'; readonly value: 'timeout' },
+            { readonly name: 'kick'; readonly value: 'kick' },
+            { readonly name: 'ban'; readonly value: 'ban' },
+          ];
+          readonly CaseSource: readonly [
+            { readonly name: 'command'; readonly value: 'command' },
+            { readonly name: 'discord'; readonly value: 'discord' },
+            { readonly name: 'escalation'; readonly value: 'escalation' },
+          ];
+          readonly CaseStatus: readonly [
+            { readonly name: 'attempted'; readonly value: 'attempted' },
+            { readonly name: 'active'; readonly value: 'active' },
+            { readonly name: 'done'; readonly value: 'done' },
+            { readonly name: 'revoked'; readonly value: 'revoked' },
+          ];
           readonly ChannelPurpose: readonly [
             { readonly name: 'reports'; readonly value: 'reports' },
             { readonly name: 'suggestions'; readonly value: 'suggestions' },
@@ -4746,6 +5376,386 @@ type ContractBase = Omit<
           };
         };
       };
+      readonly sentinel: {
+        readonly models: {
+          readonly Appeal: {
+            readonly fields: {
+              readonly answer: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly caseId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly decidedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly reviewerId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly text: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly case: {
+                readonly to: {
+                  readonly namespace: 'sentinel' & NamespaceId;
+                  readonly model: 'Case';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['caseId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'appeals';
+              readonly namespaceId: 'sentinel';
+              readonly fields: {
+                readonly answer: { readonly column: 'answer' };
+                readonly caseId: { readonly column: 'caseId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly decidedAt: { readonly column: 'decidedAt' };
+                readonly id: { readonly column: 'id' };
+                readonly reviewerId: { readonly column: 'reviewerId' };
+                readonly status: { readonly column: 'status' };
+                readonly text: { readonly column: 'text' };
+              };
+            };
+          };
+          readonly Case: {
+            readonly fields: {
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly evidence: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly memberId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly memberName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly moderatorId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly number: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly points: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly serverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly told: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+            };
+            readonly relations: {
+              readonly appeal: {
+                readonly to: {
+                  readonly namespace: 'sentinel' & NamespaceId;
+                  readonly model: 'Appeal';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['caseId'];
+                };
+              };
+              readonly events: {
+                readonly to: {
+                  readonly namespace: 'sentinel' & NamespaceId;
+                  readonly model: 'CaseEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['caseId'];
+                };
+              };
+              readonly server: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'Server';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'cases';
+              readonly namespaceId: 'sentinel';
+              readonly fields: {
+                readonly closedAt: { readonly column: 'closedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly evidence: { readonly column: 'evidence' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly memberId: { readonly column: 'memberId' };
+                readonly memberName: { readonly column: 'memberName' };
+                readonly moderatorId: { readonly column: 'moderatorId' };
+                readonly number: { readonly column: 'number' };
+                readonly points: { readonly column: 'points' };
+                readonly reason: { readonly column: 'reason' };
+                readonly serverId: { readonly column: 'serverId' };
+                readonly source: { readonly column: 'source' };
+                readonly status: { readonly column: 'status' };
+                readonly told: { readonly column: 'told' };
+              };
+            };
+          };
+          readonly CaseEvent: {
+            readonly fields: {
+              readonly actorId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly after: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly before: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly caseId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly entryId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly summary: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly case: {
+                readonly to: {
+                  readonly namespace: 'sentinel' & NamespaceId;
+                  readonly model: 'Case';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['caseId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'case_events';
+              readonly namespaceId: 'sentinel';
+              readonly fields: {
+                readonly actorId: { readonly column: 'actorId' };
+                readonly after: { readonly column: 'after' };
+                readonly before: { readonly column: 'before' };
+                readonly caseId: { readonly column: 'caseId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly entryId: { readonly column: 'entryId' };
+                readonly id: { readonly column: 'id' };
+                readonly summary: { readonly column: 'summary' };
+              };
+            };
+          };
+          readonly EscalationStep: {
+            readonly fields: {
+              readonly days: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly minutes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly points: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly serverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly server: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'Server';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'escalation_steps';
+              readonly namespaceId: 'sentinel';
+              readonly fields: {
+                readonly days: { readonly column: 'days' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly minutes: { readonly column: 'minutes' };
+                readonly points: { readonly column: 'points' };
+                readonly serverId: { readonly column: 'serverId' };
+              };
+            };
+          };
+          readonly Settings: {
+            readonly fields: {
+              readonly channelId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly serverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly server: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'Server';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'settings';
+              readonly namespaceId: 'sentinel';
+              readonly fields: {
+                readonly channelId: { readonly column: 'channelId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly serverId: { readonly column: 'serverId' };
+              };
+            };
+          };
+        };
+      };
     };
   };
   readonly requiredCapabilities: readonly (
@@ -4944,6 +5954,38 @@ type ContractBase = Omit<
             readonly entry: 'repositories';
             readonly field: 'id';
             readonly namespace: 'pulse';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'appeals';
+            readonly field: 'id';
+            readonly namespace: 'sentinel';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'case_events';
+            readonly field: 'id';
+            readonly namespace: 'sentinel';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'cases';
+            readonly field: 'id';
+            readonly namespace: 'sentinel';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'escalation_steps';
+            readonly field: 'id';
+            readonly namespace: 'sentinel';
           };
         },
       ];
