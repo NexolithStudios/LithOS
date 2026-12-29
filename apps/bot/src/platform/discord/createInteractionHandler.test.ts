@@ -26,6 +26,8 @@ function fakeInteraction(
     customId?: string;
     /** Makes it a form with this text in its only field. */
     typed?: string;
+    /** It comes from direct messages with the bot. */
+    direct?: boolean;
   } = {},
 ) {
   const calls = { reply: vi.fn(), editReply: vi.fn(), followUp: vi.fn() };
@@ -36,7 +38,7 @@ function fakeInteraction(
     replied: state.replied ?? false,
     customId: state.customId,
     user: { id: "10" },
-    inCachedGuild: () => true,
+    inCachedGuild: () => !state.direct,
     isAutocomplete: () => false,
     isModalSubmit: () => state.typed !== undefined,
     isFromMessage: () => false,
@@ -44,6 +46,7 @@ function fakeInteraction(
       fields: new Collection([["text", { type: ComponentType.TextInput, value: state.typed }]]),
     },
     isMessageContextMenuCommand: () => false,
+    isUserContextMenuCommand: () => false,
     isCommand: () => state.customId === undefined,
     isChatInputCommand: () => state.customId === undefined,
     isMessageComponent: () => state.customId !== undefined && state.typed === undefined,
@@ -153,6 +156,22 @@ test("a panel from an older version gets a clear answer", async () => {
   expect(reply).toHaveBeenCalledWith(
     expect.objectContaining({ content: "This panel is out of date. Please open a new one." }),
   );
+});
+
+test("in direct messages, only the parts work that are made for it", async () => {
+  const execute = vi.fn(() => Promise.resolve());
+  const task = { id: "task.done", execute };
+  const appeal = { id: "appeal.write", execute };
+  const handler = createInteractionHandler([{ components: [task], anywhere: [appeal] }], logger);
+
+  const refused = fakeInteraction({ customId: "task.done:7", direct: true });
+  await handler.handle(refused.interaction);
+  expect(refused.reply.mock.calls[0]?.[0]).toMatchObject({
+    content: "This only works in a server.",
+  });
+  const direct = fakeInteraction({ customId: "appeal.write:7", direct: true });
+  await handler.handle(direct.interaction);
+  expect(execute).toHaveBeenCalledExactlyOnceWith(direct.interaction, "7");
 });
 
 test("someone who clicks without a break has to wait", async () => {

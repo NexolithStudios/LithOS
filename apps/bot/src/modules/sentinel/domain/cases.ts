@@ -10,7 +10,7 @@ export const caseKinds = {
 } as const;
 
 export type CaseKind = keyof typeof caseKinds;
-export type CaseSource = "command" | "discord" | "escalation";
+export type CaseSource = "command" | "discord" | "escalation" | "rule";
 
 /** How long something can last. Discord ends a timeout after 4 weeks at the latest. */
 export const lengths = [

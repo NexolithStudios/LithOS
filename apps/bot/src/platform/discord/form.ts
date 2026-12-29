@@ -1,10 +1,12 @@
 import {
   LabelBuilder,
   ModalBuilder,
+  RoleSelectMenuBuilder,
   StringSelectMenuBuilder,
   TextInputBuilder,
   TextInputStyle,
   UserSelectMenuBuilder,
+  type ModalSubmitInteraction,
 } from "discord.js";
 import { MAX_OPTIONS, shorten, type Option } from "./panel.ts";
 
@@ -57,6 +59,21 @@ export function peopleField(id: string, label: string, max: number, chosen: stri
     .setMaxValues(max);
   if (chosen.length > 0) menu.setDefaultUsers(chosen);
   return new LabelBuilder().setLabel(label).setUserSelectMenuComponent(menu);
+}
+
+export function roleField(id: string, label: string, chosen: string | null): LabelBuilder {
+  const menu = new RoleSelectMenuBuilder().setCustomId(id).setRequired(false).setMinValues(0);
+  if (chosen) menu.setDefaultRoles(chosen);
+  return new LabelBuilder().setLabel(label).setRoleSelectMenuComponent(menu);
+}
+
+/** Everything that someone filled in, by field. For a menu that's the first choice, or nothing. */
+export function answersIn({ fields }: ModalSubmitInteraction): Record<string, unknown> {
+  const answers = [...fields.fields.values()].map((field) => [
+    field.customId,
+    "value" in field ? field.value : (field.values[0] ?? null),
+  ]);
+  return Object.fromEntries(answers) as Record<string, unknown>;
 }
 
 function describe(label: LabelBuilder, hint: string | undefined): LabelBuilder {

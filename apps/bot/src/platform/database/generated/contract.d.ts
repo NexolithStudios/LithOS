@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'495d55b74a787737492b8dfa1221d6723e9a84bbc4baef38062f51a0db9f59ad'>;
+  StorageHashBase<'cd4f6e5e6c48fac6115701afa5a11e2046c35b8ce8215667a63db1075398c592'>;
 export type ExecutionHash =
-  ExecutionHashBase<'46be4f2c1b5030e3def61fa38969e8def3da4af0ea64cc32f87407cba2fe87fd'>;
+  ExecutionHashBase<'53da66d113520f62a39c0f4bfcd53d08645cfb29eeb91e125604bff9fa02be1e'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -427,9 +427,15 @@ type FieldTypeOverrides = {
           readonly output: 'warning' | 'timeout' | 'kick' | 'ban';
           readonly input: 'warning' | 'timeout' | 'kick' | 'ban';
         };
+        readonly rule: {
+          readonly output:
+            'spam' | 'links' | 'gate' | 'raid' | 'words' | 'flagged' | 'mentions' | 'suspected';
+          readonly input:
+            'spam' | 'links' | 'gate' | 'raid' | 'words' | 'flagged' | 'mentions' | 'suspected';
+        };
         readonly source: {
-          readonly output: 'command' | 'discord' | 'escalation';
-          readonly input: 'command' | 'discord' | 'escalation';
+          readonly output: 'command' | 'discord' | 'escalation' | 'rule';
+          readonly input: 'command' | 'discord' | 'escalation' | 'rule';
         };
         readonly status: {
           readonly output: 'attempted' | 'active' | 'done' | 'revoked';
@@ -440,6 +446,24 @@ type FieldTypeOverrides = {
         readonly kind: {
           readonly output: 'warning' | 'timeout' | 'kick' | 'ban';
           readonly input: 'warning' | 'timeout' | 'kick' | 'ban';
+        };
+      };
+      readonly Raid: {
+        readonly status: {
+          readonly output: 'open' | 'over' | 'dismissed' | 'cleared';
+          readonly input: 'open' | 'over' | 'dismissed' | 'cleared';
+        };
+      };
+      readonly Rule: {
+        readonly kind: {
+          readonly output:
+            'spam' | 'links' | 'gate' | 'raid' | 'words' | 'flagged' | 'mentions' | 'suspected';
+          readonly input:
+            'spam' | 'links' | 'gate' | 'raid' | 'words' | 'flagged' | 'mentions' | 'suspected';
+        };
+        readonly mode: {
+          readonly output: 'off' | 'watch' | 'enforce';
+          readonly input: 'off' | 'watch' | 'enforce';
         };
       };
     };
@@ -586,14 +610,32 @@ type ColumnTypeOverrides = {
         readonly input: 'waiting' | 'accepted' | 'declined';
       };
     };
+    readonly automod_rules: {
+      readonly kind: {
+        readonly output:
+          'spam' | 'links' | 'gate' | 'raid' | 'words' | 'flagged' | 'mentions' | 'suspected';
+        readonly input:
+          'spam' | 'links' | 'gate' | 'raid' | 'words' | 'flagged' | 'mentions' | 'suspected';
+      };
+      readonly mode: {
+        readonly output: 'off' | 'watch' | 'enforce';
+        readonly input: 'off' | 'watch' | 'enforce';
+      };
+    };
     readonly cases: {
       readonly kind: {
         readonly output: 'warning' | 'timeout' | 'kick' | 'ban';
         readonly input: 'warning' | 'timeout' | 'kick' | 'ban';
       };
+      readonly rule: {
+        readonly output:
+          'spam' | 'links' | 'gate' | 'raid' | 'words' | 'flagged' | 'mentions' | 'suspected';
+        readonly input:
+          'spam' | 'links' | 'gate' | 'raid' | 'words' | 'flagged' | 'mentions' | 'suspected';
+      };
       readonly source: {
-        readonly output: 'command' | 'discord' | 'escalation';
-        readonly input: 'command' | 'discord' | 'escalation';
+        readonly output: 'command' | 'discord' | 'escalation' | 'rule';
+        readonly input: 'command' | 'discord' | 'escalation' | 'rule';
       };
       readonly status: {
         readonly output: 'attempted' | 'active' | 'done' | 'revoked';
@@ -604,6 +646,12 @@ type ColumnTypeOverrides = {
       readonly kind: {
         readonly output: 'warning' | 'timeout' | 'kick' | 'ban';
         readonly input: 'warning' | 'timeout' | 'kick' | 'ban';
+      };
+    };
+    readonly raid_incidents: {
+      readonly status: {
+        readonly output: 'open' | 'over' | 'dismissed' | 'cleared';
+        readonly input: 'open' | 'over' | 'dismissed' | 'cleared';
       };
     };
   };
@@ -926,6 +974,7 @@ export namespace Models {
     number: FieldOutputTypes['sentinel']['Case']['number'];
     points: FieldOutputTypes['sentinel']['Case']['points'];
     reason: FieldOutputTypes['sentinel']['Case']['reason'];
+    rule: FieldOutputTypes['sentinel']['Case']['rule'];
     serverId: FieldOutputTypes['sentinel']['Case']['serverId'];
     source: FieldOutputTypes['sentinel']['Case']['source'];
     status: FieldOutputTypes['sentinel']['Case']['status'];
@@ -957,10 +1006,50 @@ export namespace Models {
     server: platform_Server;
     readonly [RelationKeys]?: 'server';
   };
+  export type sentinel_LinkRule = {
+    allowed: FieldOutputTypes['sentinel']['LinkRule']['allowed'];
+    id: FieldOutputTypes['sentinel']['LinkRule']['id'];
+    serverId: FieldOutputTypes['sentinel']['LinkRule']['serverId'];
+    site: FieldOutputTypes['sentinel']['LinkRule']['site'];
+    server: platform_Server;
+    readonly [RelationKeys]?: 'server';
+  };
+  export type sentinel_Raid = {
+    decidedById: FieldOutputTypes['sentinel']['Raid']['decidedById'];
+    endedAt: FieldOutputTypes['sentinel']['Raid']['endedAt'];
+    id: FieldOutputTypes['sentinel']['Raid']['id'];
+    pausedUntil: FieldOutputTypes['sentinel']['Raid']['pausedUntil'];
+    serverId: FieldOutputTypes['sentinel']['Raid']['serverId'];
+    startedAt: FieldOutputTypes['sentinel']['Raid']['startedAt'];
+    status: FieldOutputTypes['sentinel']['Raid']['status'];
+    joins: sentinel_RaidJoin[];
+    server: platform_Server;
+    readonly [RelationKeys]?: 'joins' | 'server';
+  };
+  export type sentinel_RaidJoin = {
+    id: FieldOutputTypes['sentinel']['RaidJoin']['id'];
+    joinedAt: FieldOutputTypes['sentinel']['RaidJoin']['joinedAt'];
+    memberId: FieldOutputTypes['sentinel']['RaidJoin']['memberId'];
+    raidId: FieldOutputTypes['sentinel']['RaidJoin']['raidId'];
+    raid: sentinel_Raid;
+    readonly [RelationKeys]?: 'raid';
+  };
+  export type sentinel_Rule = {
+    discordRuleId: FieldOutputTypes['sentinel']['Rule']['discordRuleId'];
+    id: FieldOutputTypes['sentinel']['Rule']['id'];
+    kind: FieldOutputTypes['sentinel']['Rule']['kind'];
+    mode: FieldOutputTypes['sentinel']['Rule']['mode'];
+    serverId: FieldOutputTypes['sentinel']['Rule']['serverId'];
+    settings: FieldOutputTypes['sentinel']['Rule']['settings'];
+    server: platform_Server;
+    readonly [RelationKeys]?: 'server';
+  };
   export type sentinel_Settings = {
     channelId: FieldOutputTypes['sentinel']['Settings']['channelId'];
     createdAt: FieldOutputTypes['sentinel']['Settings']['createdAt'];
+    holdingRoleId: FieldOutputTypes['sentinel']['Settings']['holdingRoleId'];
     serverId: FieldOutputTypes['sentinel']['Settings']['serverId'];
+    skippedChannelIds: FieldOutputTypes['sentinel']['Settings']['skippedChannelIds'];
     server: platform_Server;
     readonly [RelationKeys]?: 'server';
   };
@@ -1002,6 +1091,10 @@ export declare const models: {
     Case: Models.sentinel_Case;
     CaseEvent: Models.sentinel_CaseEvent;
     EscalationStep: Models.sentinel_EscalationStep;
+    LinkRule: Models.sentinel_LinkRule;
+    Raid: Models.sentinel_Raid;
+    RaidJoin: Models.sentinel_RaidJoin;
+    Rule: Models.sentinel_Rule;
     Settings: Models.sentinel_Settings;
   };
 };
@@ -2599,7 +2692,7 @@ type ContractBase = Omit<
             };
             readonly CaseSource: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['command', 'discord', 'escalation'];
+              readonly values: readonly ['command', 'discord', 'escalation', 'rule'];
             };
             readonly CaseStatus: {
               readonly kind: 'valueSet';
@@ -2653,6 +2746,10 @@ type ContractBase = Omit<
                 'paused',
               ];
             };
+            readonly RaidStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['open', 'over', 'dismissed', 'cleared'];
+            };
             readonly ReportKind: {
               readonly kind: 'valueSet';
               readonly values: readonly ['bug', 'idea'];
@@ -2660,6 +2757,23 @@ type ContractBase = Omit<
             readonly ReportStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['new', 'accepted', 'done', 'duplicate', 'declined'];
+            };
+            readonly RuleKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'spam',
+                'links',
+                'gate',
+                'raid',
+                'words',
+                'flagged',
+                'mentions',
+                'suspected',
+              ];
+            };
+            readonly RuleMode: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['off', 'watch', 'enforce'];
             };
             readonly Severity: {
               readonly kind: 'valueSet';
@@ -3018,6 +3132,73 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly automod_rules: {
+              columns: {
+                readonly discordRuleId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly mode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly serverId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly settings: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['discordRuleId'] },
+                { readonly columns: readonly ['serverId', 'kind'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'automod_rules_serverId_idx_cfc44675';
+                  readonly prefix: 'automod_rules_serverId_idx';
+                  readonly columns: readonly ['serverId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'automod_rules';
+                    readonly columns: readonly ['serverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'servers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly case_events: {
               columns: {
                 readonly actorId: {
@@ -3178,6 +3359,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly rule: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly serverId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -3312,6 +3499,189 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly link_rules: {
+              columns: {
+                readonly allowed: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly serverId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly site: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['serverId', 'site'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'link_rules_serverId_idx_cfc44675';
+                  readonly prefix: 'link_rules_serverId_idx';
+                  readonly columns: readonly ['serverId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'link_rules';
+                    readonly columns: readonly ['serverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'servers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly raid_incidents: {
+              columns: {
+                readonly decidedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly endedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly pausedUntil: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly serverId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly startedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'open'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'raid_incidents_serverId_idx_cfc44675';
+                  readonly prefix: 'raid_incidents_serverId_idx';
+                  readonly columns: readonly ['serverId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'raid_incidents';
+                    readonly columns: readonly ['serverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'servers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly raid_joins: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly joinedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly memberId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly raidId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['raidId', 'memberId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'raid_joins_raidId_idx_996eeca9';
+                  readonly prefix: 'raid_joins_raidId_idx';
+                  readonly columns: readonly ['raidId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'raid_joins';
+                    readonly columns: readonly ['raidId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'sentinel' & NamespaceId;
+                    readonly tableName: 'raid_incidents';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly settings: {
               columns: {
                 readonly channelId: {
@@ -3328,11 +3698,27 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly holdingRoleId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly serverId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
+                };
+                readonly skippedChannelIds: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
                 };
               };
               primaryKey: { readonly columns: readonly ['serverId'] };
@@ -3369,6 +3755,10 @@ type ContractBase = Omit<
       readonly namespace: 'platform' & NamespaceId;
       readonly model: 'AuditEntry';
     };
+    readonly automod_rules: {
+      readonly namespace: 'sentinel' & NamespaceId;
+      readonly model: 'Rule';
+    };
     readonly case_events: {
       readonly namespace: 'sentinel' & NamespaceId;
       readonly model: 'CaseEvent';
@@ -3385,6 +3775,10 @@ type ContractBase = Omit<
     };
     readonly feeds: { readonly namespace: 'pulse' & NamespaceId; readonly model: 'Feed' };
     readonly jobs: { readonly namespace: 'platform' & NamespaceId; readonly model: 'Job' };
+    readonly link_rules: {
+      readonly namespace: 'sentinel' & NamespaceId;
+      readonly model: 'LinkRule';
+    };
     readonly milestones: { readonly namespace: 'core' & NamespaceId; readonly model: 'Milestone' };
     readonly news: { readonly namespace: 'pulse' & NamespaceId; readonly model: 'News' };
     readonly permission_overrides: {
@@ -3404,6 +3798,14 @@ type ContractBase = Omit<
     readonly published_messages: {
       readonly namespace: 'platform' & NamespaceId;
       readonly model: 'PublishedMessage';
+    };
+    readonly raid_incidents: {
+      readonly namespace: 'sentinel' & NamespaceId;
+      readonly model: 'Raid';
+    };
+    readonly raid_joins: {
+      readonly namespace: 'sentinel' & NamespaceId;
+      readonly model: 'RaidJoin';
     };
     readonly report_votes: {
       readonly namespace: 'core' & NamespaceId;
@@ -4913,6 +5315,7 @@ type ContractBase = Omit<
               { readonly name: 'command'; readonly value: 'command' },
               { readonly name: 'discord'; readonly value: 'discord' },
               { readonly name: 'escalation'; readonly value: 'escalation' },
+              { readonly name: 'rule'; readonly value: 'rule' },
             ];
           };
           readonly CaseStatus: {
@@ -4986,6 +5389,15 @@ type ContractBase = Omit<
               { readonly name: 'paused'; readonly value: 'paused' },
             ];
           };
+          readonly RaidStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'open'; readonly value: 'open' },
+              { readonly name: 'over'; readonly value: 'over' },
+              { readonly name: 'dismissed'; readonly value: 'dismissed' },
+              { readonly name: 'cleared'; readonly value: 'cleared' },
+            ];
+          };
           readonly ReportKind: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -5001,6 +5413,27 @@ type ContractBase = Omit<
               { readonly name: 'done'; readonly value: 'done' },
               { readonly name: 'duplicate'; readonly value: 'duplicate' },
               { readonly name: 'declined'; readonly value: 'declined' },
+            ];
+          };
+          readonly RuleKind: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'spam'; readonly value: 'spam' },
+              { readonly name: 'links'; readonly value: 'links' },
+              { readonly name: 'gate'; readonly value: 'gate' },
+              { readonly name: 'raid'; readonly value: 'raid' },
+              { readonly name: 'words'; readonly value: 'words' },
+              { readonly name: 'flagged'; readonly value: 'flagged' },
+              { readonly name: 'mentions'; readonly value: 'mentions' },
+              { readonly name: 'suspected'; readonly value: 'suspected' },
+            ];
+          };
+          readonly RuleMode: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'off'; readonly value: 'off' },
+              { readonly name: 'watch'; readonly value: 'watch' },
+              { readonly name: 'enforce'; readonly value: 'enforce' },
             ];
           };
           readonly Severity: {
@@ -5072,6 +5505,7 @@ type ContractBase = Omit<
             { readonly name: 'command'; readonly value: 'command' },
             { readonly name: 'discord'; readonly value: 'discord' },
             { readonly name: 'escalation'; readonly value: 'escalation' },
+            { readonly name: 'rule'; readonly value: 'rule' },
           ];
           readonly CaseStatus: readonly [
             { readonly name: 'attempted'; readonly value: 'attempted' },
@@ -5123,6 +5557,12 @@ type ContractBase = Omit<
             { readonly name: 'released'; readonly value: 'released' },
             { readonly name: 'paused'; readonly value: 'paused' },
           ];
+          readonly RaidStatus: readonly [
+            { readonly name: 'open'; readonly value: 'open' },
+            { readonly name: 'over'; readonly value: 'over' },
+            { readonly name: 'dismissed'; readonly value: 'dismissed' },
+            { readonly name: 'cleared'; readonly value: 'cleared' },
+          ];
           readonly ReportKind: readonly [
             { readonly name: 'bug'; readonly value: 'bug' },
             { readonly name: 'idea'; readonly value: 'idea' },
@@ -5133,6 +5573,21 @@ type ContractBase = Omit<
             { readonly name: 'done'; readonly value: 'done' },
             { readonly name: 'duplicate'; readonly value: 'duplicate' },
             { readonly name: 'declined'; readonly value: 'declined' },
+          ];
+          readonly RuleKind: readonly [
+            { readonly name: 'spam'; readonly value: 'spam' },
+            { readonly name: 'links'; readonly value: 'links' },
+            { readonly name: 'gate'; readonly value: 'gate' },
+            { readonly name: 'raid'; readonly value: 'raid' },
+            { readonly name: 'words'; readonly value: 'words' },
+            { readonly name: 'flagged'; readonly value: 'flagged' },
+            { readonly name: 'mentions'; readonly value: 'mentions' },
+            { readonly name: 'suspected'; readonly value: 'suspected' },
+          ];
+          readonly RuleMode: readonly [
+            { readonly name: 'off'; readonly value: 'off' },
+            { readonly name: 'watch'; readonly value: 'watch' },
+            { readonly name: 'enforce'; readonly value: 'enforce' },
           ];
           readonly Severity: readonly [
             { readonly name: 'crash'; readonly value: 'crash' },
@@ -5512,6 +5967,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly rule: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly serverId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -5582,6 +6041,7 @@ type ContractBase = Omit<
                 readonly number: { readonly column: 'number' };
                 readonly points: { readonly column: 'points' };
                 readonly reason: { readonly column: 'reason' };
+                readonly rule: { readonly column: 'rule' };
                 readonly serverId: { readonly column: 'serverId' };
                 readonly source: { readonly column: 'source' };
                 readonly status: { readonly column: 'status' };
@@ -5711,6 +6171,234 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly LinkRule: {
+            readonly fields: {
+              readonly allowed: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly serverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly site: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly server: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'Server';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'link_rules';
+              readonly namespaceId: 'sentinel';
+              readonly fields: {
+                readonly allowed: { readonly column: 'allowed' };
+                readonly id: { readonly column: 'id' };
+                readonly serverId: { readonly column: 'serverId' };
+                readonly site: { readonly column: 'site' };
+              };
+            };
+          };
+          readonly Raid: {
+            readonly fields: {
+              readonly decidedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly endedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly pausedUntil: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly serverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly joins: {
+                readonly to: {
+                  readonly namespace: 'sentinel' & NamespaceId;
+                  readonly model: 'RaidJoin';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['raidId'];
+                };
+              };
+              readonly server: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'Server';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'raid_incidents';
+              readonly namespaceId: 'sentinel';
+              readonly fields: {
+                readonly decidedById: { readonly column: 'decidedById' };
+                readonly endedAt: { readonly column: 'endedAt' };
+                readonly id: { readonly column: 'id' };
+                readonly pausedUntil: { readonly column: 'pausedUntil' };
+                readonly serverId: { readonly column: 'serverId' };
+                readonly startedAt: { readonly column: 'startedAt' };
+                readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+          readonly RaidJoin: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly joinedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly memberId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly raidId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly raid: {
+                readonly to: {
+                  readonly namespace: 'sentinel' & NamespaceId;
+                  readonly model: 'Raid';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['raidId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'raid_joins';
+              readonly namespaceId: 'sentinel';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly joinedAt: { readonly column: 'joinedAt' };
+                readonly memberId: { readonly column: 'memberId' };
+                readonly raidId: { readonly column: 'raidId' };
+              };
+            };
+          };
+          readonly Rule: {
+            readonly fields: {
+              readonly discordRuleId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly mode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly serverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly settings: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+            };
+            readonly relations: {
+              readonly server: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'Server';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'automod_rules';
+              readonly namespaceId: 'sentinel';
+              readonly fields: {
+                readonly discordRuleId: { readonly column: 'discordRuleId' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly mode: { readonly column: 'mode' };
+                readonly serverId: { readonly column: 'serverId' };
+                readonly settings: { readonly column: 'settings' };
+              };
+            };
+          };
           readonly Settings: {
             readonly fields: {
               readonly channelId: {
@@ -5725,9 +6413,18 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly holdingRoleId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly serverId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly skippedChannelIds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
               };
             };
             readonly relations: {
@@ -5750,7 +6447,9 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly channelId: { readonly column: 'channelId' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly holdingRoleId: { readonly column: 'holdingRoleId' };
                 readonly serverId: { readonly column: 'serverId' };
+                readonly skippedChannelIds: { readonly column: 'skippedChannelIds' };
               };
             };
           };
@@ -5967,6 +6666,14 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'automod_rules';
+            readonly field: 'id';
+            readonly namespace: 'sentinel';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'case_events';
             readonly field: 'id';
             readonly namespace: 'sentinel';
@@ -5984,6 +6691,30 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'escalation_steps';
+            readonly field: 'id';
+            readonly namespace: 'sentinel';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'link_rules';
+            readonly field: 'id';
+            readonly namespace: 'sentinel';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'raid_incidents';
+            readonly field: 'id';
+            readonly namespace: 'sentinel';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'raid_joins';
             readonly field: 'id';
             readonly namespace: 'sentinel';
           };

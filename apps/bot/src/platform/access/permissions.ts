@@ -42,6 +42,10 @@ const list = {
   "docs.write": { action: "write internal documents", ...makers },
   "members.moderate": { action: "moderate members", ...guards },
   "members.remove": { action: "kick and ban members", ...guards },
+  "rules.skip": {
+    action: "skip the automatic rules",
+    roles: ["administrator", "developer", "moderator"],
+  },
 } as const satisfies Record<string, PermissionInfo>;
 
 export type Permission = keyof typeof list;

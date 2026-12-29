@@ -11,7 +11,7 @@ import type { SettingsView } from "./createServerSettings.ts";
 import { defaultsOf, permissions } from "../access/permissions.ts";
 import { studioRoles, type StudioRole } from "../access/studioRoles.ts";
 import { mention } from "../access/subject.ts";
-import { row, text } from "../discord/panel.ts";
+import { button, row, text, type Option } from "../discord/panel.ts";
 import { plain } from "../discord/format.ts";
 
 const SHOWN_OVERRIDES = 15;
@@ -32,7 +32,7 @@ function describe(override: Override, projectNames: ReadonlyMap<string, string>)
   return `- ${mention(override)} ${verb} ${action}${project ? ` in ${project}` : ""}`;
 }
 
-export function settingsPanel(view: SettingsView): ContainerBuilder {
+export function settingsPanel(view: SettingsView, pages: readonly Option[] = []): ContainerBuilder {
   const { bindings, overrides, changes, staffLogChannelId } = view;
   const panel = new ContainerBuilder().addTextDisplayComponents(
     text("## Settings\nChoose which Discord roles count as staff."),
@@ -62,6 +62,9 @@ export function settingsPanel(view: SettingsView): ContainerBuilder {
   panel
     .addTextDisplayComponents(text("**Staff log**: every change is also posted here"))
     .addActionRowComponents(row(staffLog));
+  if (pages.length > 0) {
+    panel.addActionRowComponents(row(...pages.map(({ label, value }) => button(value, label))));
+  }
 
   const exceptions = overrides
     .slice(0, SHOWN_OVERRIDES)

@@ -4,24 +4,14 @@ import {
   ComponentType,
   MessageFlags,
   type AutocompleteInteraction,
-  type ChatInputCommandInteraction,
   type Interaction,
-  type MessageComponentInteraction,
-  type MessageContextMenuCommandInteraction,
-  type ModalSubmitInteraction,
 } from "discord.js";
 import { Refusal } from "../access/refusal.ts";
 import { isDatabaseUnavailable } from "../database/isDatabaseUnavailable.ts";
 import type { Logger } from "../logging/createLogger.ts";
-import { cameFromMessage } from "./answer.ts";
+import { cameFromMessage, type Answerable } from "./answer.ts";
 import { createRateLimit } from "./createRateLimit.ts";
 import type { Feature } from "./feature.ts";
-
-type Handled =
-  | ChatInputCommandInteraction
-  | MessageContextMenuCommandInteraction
-  | MessageComponentInteraction
-  | ModalSubmitInteraction;
 
 /** Discord shows at most this many suggestions while someone types. */
 const MAX_CHOICES = 25;
@@ -50,12 +40,12 @@ function explain(error: unknown, reference: string): string {
     : `Something went wrong on my side. If it keeps happening, give staff this code: ${reference}`;
 }
 
-function nameOf(interaction: Handled): string {
+function nameOf(interaction: Answerable): string {
   return interaction.isCommand() ? interaction.commandName : interaction.customId;
 }
 
 /** The long parts of a form, as a file to copy them from. Discord doesn't keep what was typed. */
-function longTexts(interaction: Handled): AttachmentBuilder[] {
+function longTexts(interaction: Answerable): AttachmentBuilder[] {
   if (!interaction.isModalSubmit()) return [];
   const texts = [...interaction.fields.fields.values()].flatMap((field) =>
     field.type === ComponentType.TextInput && field.value.length > QUICK_TO_RETYPE
@@ -66,7 +56,7 @@ function longTexts(interaction: Handled): AttachmentBuilder[] {
   return [new AttachmentBuilder(Buffer.from(texts.join("\n\n")), { name: "your-text.txt" })];
 }
 
-async function replyWithProblem(interaction: Handled, problem: string): Promise<void> {
+async function replyWithProblem(interaction: Answerable, problem: string): Promise<void> {
   const files = longTexts(interaction);
   const content = files.length > 0 ? `${problem}\nWhat you wrote is in this file.` : problem;
   // Once a panel is showing, the problem goes in a new message. After a click that's always so.
@@ -91,19 +81,33 @@ export function createInteractionHandler(features: readonly Feature[], logger: L
       .flatMap(({ messageCommands = [] }) => messageCommands)
       .map((command) => [command.data.name, command]),
   );
+  const userCommands = new Map(
+    features
+      .flatMap(({ userCommands = [] }) => userCommands)
+      .map((command) => [command.data.name, command]),
+  );
   const components = new Map(
     features.flatMap(({ components = [] }) => components).map((part) => [part.id, part]),
   );
   const forms = new Map(features.flatMap(({ forms = [] }) => forms).map((form) => [form.id, form]));
+  const anywhere = new Map(
+    features.flatMap(({ anywhere = [] }) => anywhere).map((part) => [part.id, part]),
+  );
   const running = new Set<Promise<void>>();
   const allow = createRateLimit(CLICKS, CLICK_WINDOW_MS);
 
-  async function execute(interaction: Handled): Promise<void> {
-    if (!interaction.inCachedGuild()) throw new Refusal("This only works in a server.");
+  async function execute(interaction: Answerable): Promise<void> {
     if (!allow(interaction.user.id)) {
       throw new Refusal("That's a lot of clicks. Please wait a few seconds.");
     }
+    const [id = "", ...args] = nameOf(interaction).split(":");
+    const part = anywhere.get(id);
+    if (part) {
+      await part.execute(interaction, ...args);
+      return;
+    }
 
+    if (!interaction.inCachedGuild()) throw new Refusal("This only works in a server.");
     if (interaction.isChatInputCommand()) {
       const command = commands.get(interaction.commandName);
       if (!command) throw new Error(`Unknown command "/${interaction.commandName}"`);
@@ -116,8 +120,13 @@ export function createInteractionHandler(features: readonly Feature[], logger: L
       await command.execute(interaction);
       return;
     }
+    if (interaction.isUserContextMenuCommand()) {
+      const command = userCommands.get(interaction.commandName);
+      if (!command) throw new Error(`Unknown user command "${interaction.commandName}"`);
+      await command.execute(interaction);
+      return;
+    }
 
-    const [id = "", ...args] = interaction.customId.split(":");
     if (interaction.isModalSubmit()) {
       const form = forms.get(id);
       if (!form) throw new Refusal("This form is out of date. Please open a new one.");
@@ -129,7 +138,7 @@ export function createInteractionHandler(features: readonly Feature[], logger: L
     }
   }
 
-  async function run(interaction: Handled): Promise<void> {
+  async function run(interaction: Answerable): Promise<void> {
     try {
       await execute(interaction);
     } catch (error) {
@@ -171,6 +180,7 @@ export function createInteractionHandler(features: readonly Feature[], logger: L
       else if (
         interaction.isChatInputCommand() ||
         interaction.isMessageContextMenuCommand() ||
+        interaction.isUserContextMenuCommand() ||
         interaction.isMessageComponent() ||
         interaction.isModalSubmit()
       ) {

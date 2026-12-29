@@ -18,12 +18,42 @@ enum CaseStatus {
   revoked = "revoked"
 }
 
-/// How a case began: with a command, by hand in Discord, or because of too many points.
+/// How a case began: with a command, by hand in Discord, because of too many points, or by a rule.
 enum CaseSource {
   @@type("pg/text@1")
   command = "command"
   discord = "discord"
   escalation = "escalation"
+  rule = "rule"
+}
+
+/// What Sentinel looks out for by itself. The last four are carried out by Discord's AutoMod.
+enum RuleKind {
+  @@type("pg/text@1")
+  spam = "spam"
+  links = "links"
+  gate = "gate"
+  raid = "raid"
+  words = "words"
+  flagged = "flagged"
+  mentions = "mentions"
+  suspected = "suspected"
+}
+
+enum RuleMode {
+  @@type("pg/text@1")
+  off = "off"
+  watch = "watch"
+  enforce = "enforce"
+}
+
+/// Staff can end a raid in two ways: everyone who joined may stay, or has to go.
+enum RaidStatus {
+  @@type("pg/text@1")
+  open = "open"
+  over = "over"
+  dismissed = "dismissed"
+  cleared = "cleared"
 }
 
 enum AppealStatus {
@@ -35,12 +65,16 @@ enum AppealStatus {
 
 namespace sentinel {
   model Settings {
-    serverId  String          @id
+    serverId          String          @id
     /// Where cases and appeals are posted.
-    channelId String?
+    channelId         String?
+    /// For accounts that have to wait. The role itself is made in Discord.
+    holdingRoleId     String?
+    /// Automatic rules don't apply in these channels.
+    skippedChannelIds String[]        @default([])
     /// Whatever was done by hand before this stays without a case.
-    createdAt DateTime        @default(now())
-    server    platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+    createdAt         DateTime        @default(now())
+    server            platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
 
     @@map("settings")
   }
@@ -52,13 +86,15 @@ namespace sentinel {
     kind        CaseKind
     status      CaseStatus      @default(attempted)
     source      CaseSource
+    /// The rule that found it, when a rule did.
+    rule        RuleKind?
     memberId    String
     /// Discord can't tell the name of someone who left, so it is kept here.
     memberName  String
     /// Empty when nobody knows who it was.
     moderatorId String?
     reason      String
-    /// Only warnings have any.
+    /// Warnings have some, and so can whatever a rule does.
     points      Int             @default(0)
     /// When a ban or a timeout ends by itself.
     expiresAt   DateTime?
@@ -110,6 +146,65 @@ namespace sentinel {
 
     @@unique([serverId, points])
     @@map("escalation_steps")
+  }
+
+  /// How one of the automatic rules is set up. Without a row, it is off.
+  model Rule {
+    id            Uuid            @id @onCreate(uuid(7))
+    serverId      String
+    kind          RuleKind
+    mode          RuleMode
+    /// Numbers, words and answers. What they mean depends on the kind.
+    settings      Jsonb
+    /// The rule in Discord's AutoMod that carries it out.
+    discordRuleId String?         @unique
+    server        platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    @@unique([serverId, kind])
+    @@map("automod_rules")
+  }
+
+  /// A site that is blocked, or always allowed.
+  model LinkRule {
+    id       Uuid            @id @onCreate(uuid(7))
+    serverId String
+    /// Without "https://", such as `example.com` or `discord.gg/nexolith`.
+    site     String
+    allowed  Boolean
+    server   platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    @@unique([serverId, site])
+    @@map("link_rules")
+  }
+
+  /// A time in which many people joined at once.
+  model Raid {
+    id          Uuid            @id @onCreate(uuid(7))
+    serverId    String
+    status      RaidStatus      @default(open)
+    /// Until when nobody can join. Empty when the invites work.
+    pausedUntil DateTime?
+    /// Who decided what happens to the people that joined.
+    decidedById String?
+    startedAt   DateTime        @default(now())
+    endedAt     DateTime?
+    server      platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    joins       RaidJoin[]
+
+    @@index([serverId])
+    @@map("raid_incidents")
+  }
+
+  model RaidJoin {
+    id       Uuid     @id @onCreate(uuid(7))
+    raidId   Uuid
+    memberId String
+    joinedAt DateTime
+    raid     Raid     @relation(fields: [raidId], references: [id], onDelete: Cascade)
+
+    @@unique([raidId, memberId])
+    @@map("raid_joins")
   }
 
   model Appeal {

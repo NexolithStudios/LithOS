@@ -7,7 +7,7 @@ The Discord bot that runs Nexolith Studios. One application, four modules on a s
 | Core     | Projects, tasks, reports, releases        | In place |
 | Pulse    | GitHub activity, builds, version tracking | In place |
 | Nexus    | XP, achievements, quests                  | Planned  |
-| Sentinel | Moderation, raid and spam protection      | Planned  |
+| Sentinel | Moderation, raid and spam protection      | In place |
 
 The platform below them is in place too: configuration, logging, database, job queue, health checks,
 permissions and an audit log.
@@ -17,7 +17,9 @@ permissions and an audit log.
 You need a Discord application and a private test server.
 
 1. In the [Developer Portal](https://discord.com/developers/applications), create an application.
-   Under **Bot**, reset the token and copy it. No privileged intents are needed yet.
+   Under **Bot**, reset the token and copy it. On the same page, switch on **Server Members Intent**
+   and **Message Content Intent**. The bot also runs without them, but then it can't look for spam,
+   links, young accounts and raids.
 2. Under **Installation**, add the scopes `bot` and `applications.commands` to the server install,
    then open the install link and pick your test server.
 3. Add two Codespaces secrets for this repository: `DISCORD_TOKEN`, and `DISCORD_DEV_SERVER_ID` with
@@ -36,22 +38,27 @@ Use a separate Discord application for the live bot, so testing never touches it
 | `/projects`                            | Shows the studio and its projects                     |
 | `/report`, `/suggest`                  | Send a bug or an idea                                 |
 | `/github activity`                     | Repositories, their builds and the latest changes     |
+| `/appeal`                              | Ask for another look at a warning or a ban            |
 | `/about`                               | Version, uptime and health of the bot                 |
 | `/studio`                              | Open work, waiting reports and drafts of all projects |
 | `/task`                                | Create, list, view, assign and close tasks            |
 | `/devlog`, `/announcement`, `/release` | Draft, preview, publish and edit updates              |
 | `/testing`                             | Ask testers to try a version, and read what they say  |
 | `/docs`                                | Internal documents with their earlier versions        |
+| `/moderation`                          | Warn, time out, kick, ban, and look at cases          |
 | `/project`                             | Set up a project                                      |
 | `/repo`                                | Connect a GitHub repository to a project              |
 | `/settings`, `/permissions`            | Choose who is staff, and make exceptions              |
 | Menu of a message: Report as bug       | Turns the message into a bug report                   |
 | Menu of a message: Create task         | Turns the message into a task                         |
+| Menu of a message: Warn member         | Warns its author, and keeps the message as evidence   |
+| Menu of a member: View history         | Every case about them                                 |
 
-Discord shows the first four and Report as bug to everyone, `/project`, `/repo`, `/settings` and
-`/permissions` to people with its Manage Server permission, and the rest to people with Manage
-Messages. To show the team commands to your developers, open Server Settings, then Integrations, and
-allow their role. That only decides who sees a command. The bot checks who may use it.
+Discord shows the first five and Report as bug to everyone, `/project`, `/repo`, `/settings` and
+`/permissions` to people with its Manage Server permission, `/moderation`, Warn member and View
+history to people with Timeout Members, and the rest to people with Manage Messages. To show the team
+commands to your developers, open Server Settings, then Integrations, and allow their role. That only
+decides who sees a command. The bot checks who may use it.
 
 ## Setting up a project
 
@@ -91,6 +98,62 @@ on the main branch, the bot asks in the tasks channel whether it is time for a r
 GitHub sends everything only once. At the start and every minute, the bot fetches what it missed.
 GitHub keeps that for three days. So in a Codespace, news arrives within a minute. To get it at once,
 make port 3000 public in the Ports tab.
+
+## Moderation
+
+1. Open Server Settings, Roles, and give the bot's role these permissions: Timeout Members, Kick
+   Members, Ban Members, Manage Messages, Read Message History and View Audit Log. Move the role above
+   those of the people it should be able to act on.
+2. Open `/settings`, then **Moderation**. It says which permissions are still missing. Choose a channel
+   that only staff can see. Cases and appeals are posted there, with buttons to change them.
+3. If points should lead to more by themselves, add steps, such as a timeout of a day for 3 points in
+   30 days.
+
+Whatever is done to a member becomes a case with a number, a reason and a history. That includes bans,
+kicks and timeouts that staff make by hand in Discord, even while the bot is off. A case can be taken
+back, but it is never deleted. Nobody can act on someone whose highest role isn't below their own.
+
+The member gets a direct message with the reason and an Appeal button. For a ban it goes out first,
+because Discord doesn't deliver messages from a bot that shares no server with someone. Whoever doesn't
+accept direct messages can still use `/appeal` while they are in the server.
+
+What a member wrote is only saved when it becomes a case, because someone warns them from the menu of
+that message or because a rule finds it. It is deleted 90 days after the case was closed.
+
+## Protection
+
+`/settings`, **Protection** has rules that act by themselves:
+
+| Rule           | Looks for                                                                 |
+| -------------- | ------------------------------------------------------------------------- |
+| Spam           | Too many messages at once, or copies of one message, also across channels |
+| Links          | Blocked sites, invites to other servers, sites that imitate a known one   |
+| Young accounts | Accounts that are only a few days old when they join                      |
+| Raids          | Many people joining within a short time                                   |
+| Blocked words  | Your own list                                                             |
+| Insults        | Discord's lists of slurs, sexual words and swear words                    |
+| Mass mentions  | Messages that ping a lot of people                                        |
+| Suspected spam | Whatever Discord takes for spam                                           |
+
+1. The bot's role also needs Manage Roles and Manage Server. In the Developer Portal, under **Bot**,
+   Server Members Intent and Message Content Intent have to be on. Restart the bot after that.
+2. Make a role that can't write in any channel, and choose it as the holding role. Young accounts and
+   people who join during a raid wait with it.
+3. Open a rule and choose **Only watch**. It writes down what it would have done, in the channel for
+   cases. Once it finds the right things, choose **Enforce**.
+
+When an enforced rule finds something, that becomes a case like any other, with points that count
+towards the steps. The rules leave administrators, developers and moderators alone. To make exceptions,
+use `/permissions` with "skip the automatic rules", or choose channels without rules.
+
+The bot compares links with your lists and with the names of well-known sites. It never opens them.
+
+About a raid there is one message, which stays up to date. Its buttons pause and open the invites, let
+everyone in after a false alarm, or kick everyone who joined.
+
+The last four rules are carried out by Discord's AutoMod, which stops a message before anyone sees it.
+Change them here and not in Discord, because the bot puts them back once an hour. AutoMod rules that
+you made yourself stay as they are.
 
 ## Who may do what
 

@@ -1,0 +1,1175 @@
+[
+  {
+    "id": "dropCheckConstraint.cases.cases_source_check_8d361e01",
+    "label": "Drop check constraint \"cases_source_check_8d361e01\" on \"cases\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "checkConstraint",
+        "name": "cases_source_check_8d361e01",
+        "table": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cases_source_check_8d361e01\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cases_source_check_8d361e01",
+          "sentinel",
+          "\"sentinel\".\"cases\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"cases_source_check_8d361e01\" on \"cases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"cases_source_check_8d361e01\"",
+        "sql": "ALTER TABLE \"sentinel\".\"cases\" DROP CONSTRAINT \"cases_source_check_8d361e01\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"cases_source_check_8d361e01\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cases_source_check_8d361e01",
+          "sentinel",
+          "\"sentinel\".\"cases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cases_source_check_8d361e01\" on \"cases\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.automod_rules",
+    "label": "Create table \"automod_rules\"",
+    "summary": "Creates table \"automod_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "table",
+        "name": "automod_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"automod_rules\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"automod_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"automod_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"automod_rules\"",
+        "sql": "CREATE TABLE \"sentinel\".\"automod_rules\" (\n  \"discordRuleId\" text,\n  \"id\" uuid NOT NULL,\n  \"kind\" text NOT NULL,\n  \"mode\" text NOT NULL,\n  \"serverId\" text NOT NULL,\n  \"settings\" jsonb NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"automod_rules_kind_check_adfbd28e\" CHECK (\"kind\" IN ('spam', 'links', 'gate', 'raid', 'words', 'flagged', 'mentions', 'suspected')),\n  CONSTRAINT \"automod_rules_mode_check_185c3e65\" CHECK (\"mode\" IN ('off', 'watch', 'enforce'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"automod_rules\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"automod_rules\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"automod_rules\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.link_rules",
+    "label": "Create table \"link_rules\"",
+    "summary": "Creates table \"link_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "table",
+        "name": "link_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"link_rules\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"link_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"link_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"link_rules\"",
+        "sql": "CREATE TABLE \"sentinel\".\"link_rules\" (\n  \"allowed\" bool NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"serverId\" text NOT NULL,\n  \"site\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"link_rules\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"link_rules\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"link_rules\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.raid_incidents",
+    "label": "Create table \"raid_incidents\"",
+    "summary": "Creates table \"raid_incidents\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "table",
+        "name": "raid_incidents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"raid_incidents\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"raid_incidents\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"raid_incidents\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"raid_incidents\"",
+        "sql": "CREATE TABLE \"sentinel\".\"raid_incidents\" (\n  \"decidedById\" text,\n  \"endedAt\" timestamptz(3),\n  \"id\" uuid NOT NULL,\n  \"pausedUntil\" timestamptz(3),\n  \"serverId\" text NOT NULL,\n  \"startedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"status\" text DEFAULT 'open' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"raid_incidents_status_check_0c667393\" CHECK (\"status\" IN ('open', 'over', 'dismissed', 'cleared'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"raid_incidents\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"raid_incidents\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"raid_incidents\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.raid_joins",
+    "label": "Create table \"raid_joins\"",
+    "summary": "Creates table \"raid_joins\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "table",
+        "name": "raid_joins"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"raid_joins\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"raid_joins\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"raid_joins\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"raid_joins\"",
+        "sql": "CREATE TABLE \"sentinel\".\"raid_joins\" (\n  \"id\" uuid NOT NULL,\n  \"joinedAt\" timestamptz(3) NOT NULL,\n  \"memberId\" text NOT NULL,\n  \"raidId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"raid_joins\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"raid_joins\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"raid_joins\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.sentinel.cases.rule",
+    "label": "Add column \"rule\" to \"cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "column",
+        "name": "rule",
+        "table": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rule\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "sentinel",
+          "cases",
+          "rule"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"rule\" on \"cases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"rule\"",
+        "sql": "ALTER TABLE \"sentinel\".\"cases\" ADD COLUMN \"rule\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rule\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "sentinel",
+          "cases",
+          "rule"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"rule\" on \"cases\""
+        }
+      },
+      {
+        "description": "verify column \"rule\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "sentinel",
+          "cases",
+          "rule",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.sentinel.settings.holdingRoleId",
+    "label": "Add column \"holdingRoleId\" to \"settings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "column",
+        "name": "holdingRoleId",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"holdingRoleId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "sentinel",
+          "settings",
+          "holdingRoleId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"holdingRoleId\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"holdingRoleId\"",
+        "sql": "ALTER TABLE \"sentinel\".\"settings\" ADD COLUMN \"holdingRoleId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"holdingRoleId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "sentinel",
+          "settings",
+          "holdingRoleId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"holdingRoleId\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"holdingRoleId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "sentinel",
+          "settings",
+          "holdingRoleId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.sentinel.settings.skippedChannelIds",
+    "label": "Add column \"skippedChannelIds\" to \"settings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "column",
+        "name": "skippedChannelIds",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"skippedChannelIds\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "sentinel",
+          "settings",
+          "skippedChannelIds"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"skippedChannelIds\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"skippedChannelIds\"",
+        "sql": "ALTER TABLE \"sentinel\".\"settings\" ADD COLUMN \"skippedChannelIds\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"skippedChannelIds\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "sentinel",
+          "settings",
+          "skippedChannelIds"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"skippedChannelIds\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"skippedChannelIds\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "sentinel",
+          "settings",
+          "skippedChannelIds",
+          "text[]"
+        ]
+      },
+      {
+        "description": "verify column \"skippedChannelIds\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "sentinel",
+          "settings",
+          "skippedChannelIds",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.automod_rules.automod_rules_discordRuleId_key",
+    "label": "Add unique constraint on \"automod_rules\" (discordRuleId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "unique",
+        "name": "automod_rules_discordRuleId_key",
+        "table": "automod_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"automod_rules_discordRuleId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "automod_rules_discordRuleId_key",
+          "sentinel",
+          "\"sentinel\".\"automod_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"automod_rules_discordRuleId_key\" on \"automod_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"automod_rules_discordRuleId_key\"",
+        "sql": "ALTER TABLE \"sentinel\".\"automod_rules\" ADD CONSTRAINT \"automod_rules_discordRuleId_key\" UNIQUE (\"discordRuleId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"automod_rules_discordRuleId_key\" exists on (discordRuleId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "automod_rules_discordRuleId_key",
+          "sentinel",
+          "\"sentinel\".\"automod_rules\"",
+          "u",
+          "[\"discordRuleId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.automod_rules.automod_rules_serverId_kind_key",
+    "label": "Add unique constraint on \"automod_rules\" (serverId, kind)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "unique",
+        "name": "automod_rules_serverId_kind_key",
+        "table": "automod_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"automod_rules_serverId_kind_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "automod_rules_serverId_kind_key",
+          "sentinel",
+          "\"sentinel\".\"automod_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"automod_rules_serverId_kind_key\" on \"automod_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"automod_rules_serverId_kind_key\"",
+        "sql": "ALTER TABLE \"sentinel\".\"automod_rules\" ADD CONSTRAINT \"automod_rules_serverId_kind_key\" UNIQUE (\"serverId\", \"kind\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"automod_rules_serverId_kind_key\" exists on (serverId, kind)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "automod_rules_serverId_kind_key",
+          "sentinel",
+          "\"sentinel\".\"automod_rules\"",
+          "u",
+          "[\"serverId\",\"kind\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.cases.cases_rule_check_f437709b",
+    "label": "Add check constraint \"cases_rule_check_f437709b\" on \"cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "checkConstraint",
+        "name": "cases_rule_check_f437709b",
+        "table": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cases_rule_check_f437709b\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cases_rule_check_f437709b",
+          "sentinel",
+          "\"sentinel\".\"cases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cases_rule_check_f437709b\" on \"cases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"cases_rule_check_f437709b\"",
+        "sql": "ALTER TABLE \"sentinel\".\"cases\" ADD CONSTRAINT \"cases_rule_check_f437709b\" CHECK (\"rule\" IN ('spam', 'links', 'gate', 'raid', 'words', 'flagged', 'mentions', 'suspected'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"cases_rule_check_f437709b\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "cases_rule_check_f437709b",
+          "sentinel",
+          "\"sentinel\".\"cases\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.cases.cases_source_check_c4291a56",
+    "label": "Add check constraint \"cases_source_check_c4291a56\" on \"cases\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "checkConstraint",
+        "name": "cases_source_check_c4291a56",
+        "table": "cases"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cases_source_check_c4291a56\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cases_source_check_c4291a56",
+          "sentinel",
+          "\"sentinel\".\"cases\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cases_source_check_c4291a56\" on \"cases\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"cases_source_check_c4291a56\"",
+        "sql": "ALTER TABLE \"sentinel\".\"cases\" ADD CONSTRAINT \"cases_source_check_c4291a56\" CHECK (\"source\" IN ('command', 'discord', 'escalation', 'rule'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"cases_source_check_c4291a56\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "cases_source_check_c4291a56",
+          "sentinel",
+          "\"sentinel\".\"cases\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.link_rules.link_rules_serverId_site_key",
+    "label": "Add unique constraint on \"link_rules\" (serverId, site)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "unique",
+        "name": "link_rules_serverId_site_key",
+        "table": "link_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"link_rules_serverId_site_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "link_rules_serverId_site_key",
+          "sentinel",
+          "\"sentinel\".\"link_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"link_rules_serverId_site_key\" on \"link_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"link_rules_serverId_site_key\"",
+        "sql": "ALTER TABLE \"sentinel\".\"link_rules\" ADD CONSTRAINT \"link_rules_serverId_site_key\" UNIQUE (\"serverId\", \"site\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"link_rules_serverId_site_key\" exists on (serverId, site)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "link_rules_serverId_site_key",
+          "sentinel",
+          "\"sentinel\".\"link_rules\"",
+          "u",
+          "[\"serverId\",\"site\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.raid_joins.raid_joins_raidId_memberId_key",
+    "label": "Add unique constraint on \"raid_joins\" (raidId, memberId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "unique",
+        "name": "raid_joins_raidId_memberId_key",
+        "table": "raid_joins"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"raid_joins_raidId_memberId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "raid_joins_raidId_memberId_key",
+          "sentinel",
+          "\"sentinel\".\"raid_joins\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"raid_joins_raidId_memberId_key\" on \"raid_joins\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"raid_joins_raidId_memberId_key\"",
+        "sql": "ALTER TABLE \"sentinel\".\"raid_joins\" ADD CONSTRAINT \"raid_joins_raidId_memberId_key\" UNIQUE (\"raidId\", \"memberId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"raid_joins_raidId_memberId_key\" exists on (raidId, memberId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "raid_joins_raidId_memberId_key",
+          "sentinel",
+          "\"sentinel\".\"raid_joins\"",
+          "u",
+          "[\"raidId\",\"memberId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.settings.settings_skippedChannelIds_elem_not_null_3f0b6626",
+    "label": "Add check constraint \"settings_skippedChannelIds_elem_not_null_3f0b6626\" on \"settings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "checkConstraint",
+        "name": "settings_skippedChannelIds_elem_not_null_3f0b6626",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"settings_skippedChannelIds_elem_not_null_3f0b6626\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "settings_skippedChannelIds_elem_not_null_3f0b6626",
+          "sentinel",
+          "\"sentinel\".\"settings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"settings_skippedChannelIds_elem_not_null_3f0b6626\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"settings_skippedChannelIds_elem_not_null_3f0b6626\"",
+        "sql": "ALTER TABLE \"sentinel\".\"settings\" ADD CONSTRAINT \"settings_skippedChannelIds_elem_not_null_3f0b6626\" CHECK (array_position(\"skippedChannelIds\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"settings_skippedChannelIds_elem_not_null_3f0b6626\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "settings_skippedChannelIds_elem_not_null_3f0b6626",
+          "sentinel",
+          "\"sentinel\".\"settings\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.automod_rules.automod_rules_serverId_idx_cfc44675",
+    "label": "Create index \"automod_rules_serverId_idx_cfc44675\" on \"automod_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "index",
+        "name": "automod_rules_serverId_idx_cfc44675",
+        "table": "automod_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"automod_rules_serverId_idx_cfc44675\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"automod_rules_serverId_idx_cfc44675\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"automod_rules_serverId_idx_cfc44675\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"automod_rules_serverId_idx_cfc44675\"",
+        "sql": "CREATE INDEX \"automod_rules_serverId_idx_cfc44675\" ON \"sentinel\".\"automod_rules\" (\"serverId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"automod_rules_serverId_idx_cfc44675\" exists on \"automod_rules\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"automod_rules_serverId_idx_cfc44675\"",
+          "i",
+          "I",
+          "\"sentinel\".\"automod_rules\"",
+          "btree",
+          "[\"serverId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.link_rules.link_rules_serverId_idx_cfc44675",
+    "label": "Create index \"link_rules_serverId_idx_cfc44675\" on \"link_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "index",
+        "name": "link_rules_serverId_idx_cfc44675",
+        "table": "link_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"link_rules_serverId_idx_cfc44675\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"link_rules_serverId_idx_cfc44675\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"link_rules_serverId_idx_cfc44675\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"link_rules_serverId_idx_cfc44675\"",
+        "sql": "CREATE INDEX \"link_rules_serverId_idx_cfc44675\" ON \"sentinel\".\"link_rules\" (\"serverId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"link_rules_serverId_idx_cfc44675\" exists on \"link_rules\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"link_rules_serverId_idx_cfc44675\"",
+          "i",
+          "I",
+          "\"sentinel\".\"link_rules\"",
+          "btree",
+          "[\"serverId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.raid_incidents.raid_incidents_serverId_idx_cfc44675",
+    "label": "Create index \"raid_incidents_serverId_idx_cfc44675\" on \"raid_incidents\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "index",
+        "name": "raid_incidents_serverId_idx_cfc44675",
+        "table": "raid_incidents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"raid_incidents_serverId_idx_cfc44675\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"raid_incidents_serverId_idx_cfc44675\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"raid_incidents_serverId_idx_cfc44675\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"raid_incidents_serverId_idx_cfc44675\"",
+        "sql": "CREATE INDEX \"raid_incidents_serverId_idx_cfc44675\" ON \"sentinel\".\"raid_incidents\" (\"serverId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"raid_incidents_serverId_idx_cfc44675\" exists on \"raid_incidents\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"raid_incidents_serverId_idx_cfc44675\"",
+          "i",
+          "I",
+          "\"sentinel\".\"raid_incidents\"",
+          "btree",
+          "[\"serverId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.raid_joins.raid_joins_raidId_idx_996eeca9",
+    "label": "Create index \"raid_joins_raidId_idx_996eeca9\" on \"raid_joins\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "index",
+        "name": "raid_joins_raidId_idx_996eeca9",
+        "table": "raid_joins"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"raid_joins_raidId_idx_996eeca9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"sentinel\".\"raid_joins_raidId_idx_996eeca9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"raid_joins_raidId_idx_996eeca9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"raid_joins_raidId_idx_996eeca9\"",
+        "sql": "CREATE INDEX \"raid_joins_raidId_idx_996eeca9\" ON \"sentinel\".\"raid_joins\" (\"raidId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"raid_joins_raidId_idx_996eeca9\" exists on \"raid_joins\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"sentinel\".\"raid_joins_raidId_idx_996eeca9\"",
+          "i",
+          "I",
+          "\"sentinel\".\"raid_joins\"",
+          "btree",
+          "[\"raidId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.automod_rules.automod_rules_serverId_fkey",
+    "label": "Add foreign key \"automod_rules_serverId_fkey\" on \"automod_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "foreignKey",
+        "name": "automod_rules_serverId_fkey",
+        "table": "automod_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"automod_rules_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "automod_rules_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"automod_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"automod_rules_serverId_fkey\" on \"automod_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"automod_rules_serverId_fkey\"",
+        "sql": "ALTER TABLE \"sentinel\".\"automod_rules\"\nADD CONSTRAINT \"automod_rules_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"automod_rules_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "automod_rules_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"automod_rules\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.link_rules.link_rules_serverId_fkey",
+    "label": "Add foreign key \"link_rules_serverId_fkey\" on \"link_rules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "foreignKey",
+        "name": "link_rules_serverId_fkey",
+        "table": "link_rules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"link_rules_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "link_rules_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"link_rules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"link_rules_serverId_fkey\" on \"link_rules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"link_rules_serverId_fkey\"",
+        "sql": "ALTER TABLE \"sentinel\".\"link_rules\"\nADD CONSTRAINT \"link_rules_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"link_rules_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "link_rules_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"link_rules\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.raid_incidents.raid_incidents_serverId_fkey",
+    "label": "Add foreign key \"raid_incidents_serverId_fkey\" on \"raid_incidents\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "foreignKey",
+        "name": "raid_incidents_serverId_fkey",
+        "table": "raid_incidents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"raid_incidents_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "raid_incidents_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"raid_incidents\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"raid_incidents_serverId_fkey\" on \"raid_incidents\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"raid_incidents_serverId_fkey\"",
+        "sql": "ALTER TABLE \"sentinel\".\"raid_incidents\"\nADD CONSTRAINT \"raid_incidents_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"raid_incidents_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "raid_incidents_serverId_fkey",
+          "sentinel",
+          "\"sentinel\".\"raid_incidents\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.raid_joins.raid_joins_raidId_fkey",
+    "label": "Add foreign key \"raid_joins_raidId_fkey\" on \"raid_joins\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "sentinel",
+        "objectType": "foreignKey",
+        "name": "raid_joins_raidId_fkey",
+        "table": "raid_joins"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"raid_joins_raidId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "raid_joins_raidId_fkey",
+          "sentinel",
+          "\"sentinel\".\"raid_joins\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"raid_joins_raidId_fkey\" on \"raid_joins\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"raid_joins_raidId_fkey\"",
+        "sql": "ALTER TABLE \"sentinel\".\"raid_joins\"\nADD CONSTRAINT \"raid_joins_raidId_fkey\"\nFOREIGN KEY (\"raidId\")\nREFERENCES \"sentinel\".\"raid_incidents\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"raid_joins_raidId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "raid_joins_raidId_fkey",
+          "sentinel",
+          "\"sentinel\".\"raid_joins\"",
+          "f",
+          "[\"raidId\"]",
+          "\"sentinel\".\"raid_incidents\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

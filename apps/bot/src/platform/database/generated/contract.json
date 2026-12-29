@@ -12,6 +12,10 @@
       "model": "AuditEntry",
       "namespace": "platform"
     },
+    "automod_rules": {
+      "model": "Rule",
+      "namespace": "sentinel"
+    },
     "case_events": {
       "model": "CaseEvent",
       "namespace": "sentinel"
@@ -39,6 +43,10 @@
     "jobs": {
       "model": "Job",
       "namespace": "platform"
+    },
+    "link_rules": {
+      "model": "LinkRule",
+      "namespace": "sentinel"
     },
     "milestones": {
       "model": "Milestone",
@@ -71,6 +79,14 @@
     "published_messages": {
       "model": "PublishedMessage",
       "namespace": "platform"
+    },
+    "raid_incidents": {
+      "model": "Raid",
+      "namespace": "sentinel"
+    },
+    "raid_joins": {
+      "model": "RaidJoin",
+      "namespace": "sentinel"
     },
     "report_votes": {
       "model": "ReportVote",
@@ -2570,6 +2586,10 @@
               {
                 "name": "escalation",
                 "value": "escalation"
+              },
+              {
+                "name": "rule",
+                "value": "rule"
               }
             ]
           },
@@ -2752,6 +2772,27 @@
               }
             ]
           },
+          "RaidStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "open",
+                "value": "open"
+              },
+              {
+                "name": "over",
+                "value": "over"
+              },
+              {
+                "name": "dismissed",
+                "value": "dismissed"
+              },
+              {
+                "name": "cleared",
+                "value": "cleared"
+              }
+            ]
+          },
           "ReportKind": {
             "codecId": "pg/text@1",
             "members": [
@@ -2787,6 +2828,60 @@
               {
                 "name": "declined",
                 "value": "declined"
+              }
+            ]
+          },
+          "RuleKind": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "spam",
+                "value": "spam"
+              },
+              {
+                "name": "links",
+                "value": "links"
+              },
+              {
+                "name": "gate",
+                "value": "gate"
+              },
+              {
+                "name": "raid",
+                "value": "raid"
+              },
+              {
+                "name": "words",
+                "value": "words"
+              },
+              {
+                "name": "flagged",
+                "value": "flagged"
+              },
+              {
+                "name": "mentions",
+                "value": "mentions"
+              },
+              {
+                "name": "suspected",
+                "value": "suspected"
+              }
+            ]
+          },
+          "RuleMode": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "off",
+                "value": "off"
+              },
+              {
+                "name": "watch",
+                "value": "watch"
+              },
+              {
+                "name": "enforce",
+                "value": "enforce"
               }
             ]
           },
@@ -3493,6 +3588,19 @@
                   "kind": "scalar"
                 }
               },
+              "rule": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RuleKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "serverId": {
                 "nullable": false,
                 "type": {
@@ -3620,6 +3728,9 @@
                 },
                 "reason": {
                   "column": "reason"
+                },
+                "rule": {
+                  "column": "rule"
                 },
                 "serverId": {
                   "column": "serverId"
@@ -3843,6 +3954,373 @@
               "table": "escalation_steps"
             }
           },
+          "LinkRule": {
+            "fields": {
+              "allowed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "site": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "allowed": {
+                  "column": "allowed"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "serverId": {
+                  "column": "serverId"
+                },
+                "site": {
+                  "column": "site"
+                }
+              },
+              "namespaceId": "sentinel",
+              "table": "link_rules"
+            }
+          },
+          "Raid": {
+            "fields": {
+              "decidedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "endedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "pausedUntil": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RaidStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "joins": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "raidId"
+                  ]
+                },
+                "to": {
+                  "model": "RaidJoin",
+                  "namespace": "sentinel"
+                }
+              },
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "decidedById": {
+                  "column": "decidedById"
+                },
+                "endedAt": {
+                  "column": "endedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "pausedUntil": {
+                  "column": "pausedUntil"
+                },
+                "serverId": {
+                  "column": "serverId"
+                },
+                "startedAt": {
+                  "column": "startedAt"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "sentinel",
+              "table": "raid_incidents"
+            }
+          },
+          "RaidJoin": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "joinedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "memberId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "raidId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "raid": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "raidId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Raid",
+                  "namespace": "sentinel"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "joinedAt": {
+                  "column": "joinedAt"
+                },
+                "memberId": {
+                  "column": "memberId"
+                },
+                "raidId": {
+                  "column": "raidId"
+                }
+              },
+              "namespaceId": "sentinel",
+              "table": "raid_joins"
+            }
+          },
+          "Rule": {
+            "fields": {
+              "discordRuleId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RuleKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "mode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RuleMode",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "settings": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "discordRuleId": {
+                  "column": "discordRuleId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "mode": {
+                  "column": "mode"
+                },
+                "serverId": {
+                  "column": "serverId"
+                },
+                "settings": {
+                  "column": "settings"
+                }
+              },
+              "namespaceId": "sentinel",
+              "table": "automod_rules"
+            }
+          },
           "Settings": {
             "fields": {
               "channelId": {
@@ -3862,7 +4340,24 @@
                   }
                 }
               },
+              "holdingRoleId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "skippedChannelIds": {
+                "many": {
+                  "elementNullable": false
+                },
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -3896,8 +4391,14 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "holdingRoleId": {
+                  "column": "holdingRoleId"
+                },
                 "serverId": {
                   "column": "serverId"
+                },
+                "skippedChannelIds": {
+                  "column": "skippedChannelIds"
                 }
               },
               "namespaceId": "sentinel",
@@ -6012,7 +6513,8 @@
               "values": [
                 "command",
                 "discord",
-                "escalation"
+                "escalation",
+                "rule"
               ]
             },
             "CaseStatus": {
@@ -6086,6 +6588,15 @@
                 "paused"
               ]
             },
+            "RaidStatus": {
+              "kind": "valueSet",
+              "values": [
+                "open",
+                "over",
+                "dismissed",
+                "cleared"
+              ]
+            },
             "ReportKind": {
               "kind": "valueSet",
               "values": [
@@ -6101,6 +6612,27 @@
                 "done",
                 "duplicate",
                 "declined"
+              ]
+            },
+            "RuleKind": {
+              "kind": "valueSet",
+              "values": [
+                "spam",
+                "links",
+                "gate",
+                "raid",
+                "words",
+                "flagged",
+                "mentions",
+                "suspected"
+              ]
+            },
+            "RuleMode": {
+              "kind": "valueSet",
+              "values": [
+                "off",
+                "watch",
+                "enforce"
               ]
             },
             "Severity": {
@@ -6603,6 +7135,114 @@
                 }
               ]
             },
+            "automod_rules": {
+              "checks": [
+                {
+                  "expression": "\"kind\" IN ('spam', 'links', 'gate', 'raid', 'words', 'flagged', 'mentions', 'suspected')",
+                  "name": "automod_rules_kind_check_adfbd28e",
+                  "prefix": "automod_rules_kind_check"
+                },
+                {
+                  "expression": "\"mode\" IN ('off', 'watch', 'enforce')",
+                  "name": "automod_rules_mode_check_185c3e65",
+                  "prefix": "automod_rules_mode_check"
+                }
+              ],
+              "columns": {
+                "discordRuleId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RuleKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "mode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RuleMode",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "settings": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "automod_rules_serverId_idx_cfc44675"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "automod_rules"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "serverId"
+                  ],
+                  "name": "automod_rules_serverId_idx_cfc44675",
+                  "prefix": "automod_rules_serverId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "discordRuleId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "serverId",
+                    "kind"
+                  ]
+                }
+              ]
+            },
             "case_events": {
               "columns": {
                 "actorId": {
@@ -6706,8 +7346,13 @@
                   "prefix": "cases_kind_check"
                 },
                 {
-                  "expression": "\"source\" IN ('command', 'discord', 'escalation')",
-                  "name": "cases_source_check_8d361e01",
+                  "expression": "\"rule\" IN ('spam', 'links', 'gate', 'raid', 'words', 'flagged', 'mentions', 'suspected')",
+                  "name": "cases_rule_check_f437709b",
+                  "prefix": "cases_rule_check"
+                },
+                {
+                  "expression": "\"source\" IN ('command', 'discord', 'escalation', 'rule')",
+                  "name": "cases_source_check_c4291a56",
                   "prefix": "cases_source_check"
                 },
                 {
@@ -6799,6 +7444,17 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "rule": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RuleKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "serverId": {
                   "codecId": "pg/text@1",
@@ -6996,7 +7652,262 @@
                 }
               ]
             },
+            "link_rules": {
+              "columns": {
+                "allowed": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "site": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "link_rules_serverId_idx_cfc44675"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "link_rules"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "serverId"
+                  ],
+                  "name": "link_rules_serverId_idx_cfc44675",
+                  "prefix": "link_rules_serverId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "serverId",
+                    "site"
+                  ]
+                }
+              ]
+            },
+            "raid_incidents": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('open', 'over', 'dismissed', 'cleared')",
+                  "name": "raid_incidents_status_check_0c667393",
+                  "prefix": "raid_incidents_status_check"
+                }
+              ],
+              "columns": {
+                "decidedById": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "endedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "pausedUntil": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "startedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "open"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RaidStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "raid_incidents_serverId_idx_cfc44675"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "raid_incidents"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "serverId"
+                  ],
+                  "name": "raid_incidents_serverId_idx_cfc44675",
+                  "prefix": "raid_incidents_serverId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "raid_joins": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "joinedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "memberId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "raidId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "raid_joins_raidId_idx_996eeca9"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "raidId"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "raid_joins"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "sentinel",
+                    "tableName": "raid_incidents"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "raidId"
+                  ],
+                  "name": "raid_joins_raidId_idx_996eeca9",
+                  "prefix": "raid_joins_raidId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "raidId",
+                    "memberId"
+                  ]
+                }
+              ]
+            },
             "settings": {
+              "checks": [
+                {
+                  "expression": "array_position(\"skippedChannelIds\", NULL) IS NULL",
+                  "name": "settings_skippedChannelIds_elem_not_null_3f0b6626",
+                  "prefix": "settings_skippedChannelIds_elem_not_null"
+                }
+              ],
               "columns": {
                 "channelId": {
                   "codecId": "pg/text@1",
@@ -7015,9 +7926,26 @@
                     "precision": 3
                   }
                 },
+                "holdingRoleId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "serverId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "skippedChannelIds": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
                   "nullable": false
                 }
               },
@@ -7057,10 +7985,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "495d55b74a787737492b8dfa1221d6723e9a84bbc4baef38062f51a0db9f59ad"
+    "storageHash": "cd4f6e5e6c48fac6115701afa5a11e2046c35b8ce8215667a63db1075398c592"
   },
   "execution": {
-    "executionHash": "46be4f2c1b5030e3def61fa38969e8def3da4af0ea64cc32f87407cba2fe87fd",
+    "executionHash": "53da66d113520f62a39c0f4bfcd53d08645cfb29eeb91e125604bff9fa02be1e",
     "mutations": {
       "defaults": [
         {
@@ -7311,6 +8239,17 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "automod_rules",
+            "field": "id",
+            "namespace": "sentinel"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "case_events",
             "field": "id",
             "namespace": "sentinel"
@@ -7334,6 +8273,39 @@
           },
           "ref": {
             "entry": "escalation_steps",
+            "field": "id",
+            "namespace": "sentinel"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "link_rules",
+            "field": "id",
+            "namespace": "sentinel"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "raid_incidents",
+            "field": "id",
+            "namespace": "sentinel"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "raid_joins",
             "field": "id",
             "namespace": "sentinel"
           }

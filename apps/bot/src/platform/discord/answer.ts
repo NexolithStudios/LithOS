@@ -6,14 +6,17 @@ import {
   type MessageComponentInteraction,
   type MessageContextMenuCommandInteraction,
   type ModalSubmitInteraction,
+  type UserContextMenuCommandInteraction,
 } from "discord.js";
 import { asMessage, note } from "./panel.ts";
 
-type Answerable =
-  | ChatInputCommandInteraction<"cached">
-  | MessageContextMenuCommandInteraction<"cached">
-  | MessageComponentInteraction<"cached">
-  | ModalSubmitInteraction<"cached">;
+/** Everything someone can use, in a server or in direct messages. */
+export type Answerable =
+  | ChatInputCommandInteraction
+  | MessageContextMenuCommandInteraction
+  | UserContextMenuCommandInteraction
+  | MessageComponentInteraction
+  | ModalSubmitInteraction;
 
 /** A click, or a form that was opened from a panel, belongs to a message that is already there. */
 export function cameFromMessage(interaction: BaseInteraction): boolean {

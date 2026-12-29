@@ -13,8 +13,10 @@ export async function registerCommands(
   logger: Logger,
 ): Promise<void> {
   const definitions = features
-    .flatMap(({ commands = [], messageCommands = [] }) => [...commands, ...messageCommands])
-    .map((command) => command.data.toJSON());
+    .flatMap(({ commands = [], messageCommands = [], userCommands = [], anywhere = [] }) => {
+      return [...commands, ...messageCommands, ...userCommands, ...anywhere];
+    })
+    .flatMap(({ data }) => data?.toJSON() ?? []);
   if (devServerId === undefined) await client.application.commands.set(definitions);
   else await client.application.commands.set(definitions, devServerId);
 
