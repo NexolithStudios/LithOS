@@ -1,0 +1,68 @@
+// use prisma-8
+
+/// What someone got XP for. Everything but `chat` is work for the studio.
+enum XpSource {
+  @@type("pg/text@1")
+  report = "report"
+  fix = "fix"
+  idea = "idea"
+  task = "task"
+  feedback = "feedback"
+  chat = "chat"
+}
+
+namespace nexus {
+  model Settings {
+    serverId        String          @id
+    /// How much XP everything brings, and the titles that come with levels.
+    rules           Jsonb
+    /// Where the bot says that someone reached a level.
+    channelId       String?
+    /// Messages in these channels earn nothing.
+    quietChannelIds String[]        @default([])
+    server          platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    @@map("settings")
+  }
+
+  model Profile {
+    id       Uuid            @id @onCreate(uuid(7))
+    serverId String
+    userId   String
+    /// The sum of all entries that weren't taken back.
+    xp       Int             @default(0)
+    /// The highest level so far, so that nobody is congratulated twice.
+    level    Int             @default(0)
+    bio      String          @default("")
+    server   platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+    @@unique([serverId, userId])
+    @@index([serverId, xp])
+    @@check(expression: sql`xp >= 0`, name: "member_profiles_xp")
+    @@map("member_profiles")
+  }
+
+  /// One line in the ledger. The unique key makes sure that nothing pays twice.
+  model XpEntry {
+    id          Uuid            @id @onCreate(uuid(7))
+    serverId    String
+    userId      String
+    source      XpSource
+    /// The ID of the report, task or test. For chatting, it is the day.
+    reference   String
+    projectId   Uuid?
+    amount      Int
+    /// Set when the reason for it is gone, such as a report that was declined after all.
+    takenBackAt DateTime?
+    createdAt   DateTime        @default(now())
+    server      platform.Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+    project     core.Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+    @@unique([serverId, userId, source, reference])
+    @@index([reference])
+    @@index([serverId, createdAt])
+    @@index([projectId])
+    @@check(expression: sql`amount >= 0`, name: "xp_entries_amount")
+    @@map("xp_entries")
+  }
+}

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { Refusal } from "../../../platform/access/refusal.ts";
 import { MAX_POINTS, describeSanction, type Sanction } from "./cases.ts";
+import { count, read } from "../../../platform/settings/answers.ts";
 
 /** What a rule does when it finds something. */
 export const ruleModes = {
@@ -14,17 +14,6 @@ export type RuleMode = keyof typeof ruleModes;
 const LONGEST_WORD = 60;
 const MAX_WORDS = 1_000;
 const FOUR_WEEKS = 40_320;
-
-/** Forms send everything as text, so these also read a number or an answer that is written out. */
-function count(name: string, min: number, max: number, preset: number) {
-  const error = `${name}: a whole number from ${min} to ${max}.`;
-  return z.coerce
-    .number({ error })
-    .int({ error })
-    .min(min, { error })
-    .max(max, { error })
-    .default(preset);
-}
 
 const yesOrNo = (preset: boolean) =>
   z
@@ -104,9 +93,7 @@ export function readSettings<Kind extends RuleKind>(
   saved: unknown,
 ): RuleSettings[Kind] {
   const known: { readonly [Each in RuleKind]: z.ZodType<RuleSettings[Each]> } = schemas;
-  const result = known[kind].safeParse(saved);
-  if (result.success) return result.data;
-  throw new Refusal(result.error.issues[0]?.message ?? "I can't read that.");
+  return read(known[kind], saved);
 }
 
 /** Discord's AutoMod carries these out, because it stops a message before anyone sees it. */

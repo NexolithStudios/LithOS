@@ -48,6 +48,10 @@
       "model": "LinkRule",
       "namespace": "sentinel"
     },
+    "member_profiles": {
+      "model": "Profile",
+      "namespace": "nexus"
+    },
     "milestones": {
       "model": "Milestone",
       "namespace": "core"
@@ -55,6 +59,10 @@
     "news": {
       "model": "News",
       "namespace": "pulse"
+    },
+    "nexus.settings": {
+      "model": "Settings",
+      "namespace": "nexus"
     },
     "permission_overrides": {
       "model": "PermissionOverride",
@@ -104,13 +112,13 @@
       "model": "RoleBinding",
       "namespace": "platform"
     },
+    "sentinel.settings": {
+      "model": "Settings",
+      "namespace": "sentinel"
+    },
     "servers": {
       "model": "Server",
       "namespace": "platform"
-    },
-    "settings": {
-      "model": "Settings",
-      "namespace": "sentinel"
     },
     "studios": {
       "model": "Studio",
@@ -131,6 +139,10 @@
     "test_sessions": {
       "model": "TestSession",
       "namespace": "core"
+    },
+    "xp_entries": {
+      "model": "XpEntry",
+      "namespace": "nexus"
     }
   },
   "domain": {
@@ -1991,6 +2003,315 @@
           }
         }
       },
+      "nexus": {
+        "models": {
+          "Profile": {
+            "fields": {
+              "bio": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "level": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "xp": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bio": {
+                  "column": "bio"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "level": {
+                  "column": "level"
+                },
+                "serverId": {
+                  "column": "serverId"
+                },
+                "userId": {
+                  "column": "userId"
+                },
+                "xp": {
+                  "column": "xp"
+                }
+              },
+              "namespaceId": "nexus",
+              "table": "member_profiles"
+            }
+          },
+          "Settings": {
+            "fields": {
+              "channelId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quietChannelIds": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rules": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "channelId": {
+                  "column": "channelId"
+                },
+                "quietChannelIds": {
+                  "column": "quietChannelIds"
+                },
+                "rules": {
+                  "column": "rules"
+                },
+                "serverId": {
+                  "column": "serverId"
+                }
+              },
+              "namespaceId": "nexus",
+              "table": "settings"
+            }
+          },
+          "XpEntry": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "projectId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reference": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "serverId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "XpSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "takenBackAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "project": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "projectId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Project",
+                  "namespace": "core"
+                }
+              },
+              "server": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serverId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Server",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "projectId": {
+                  "column": "projectId"
+                },
+                "reference": {
+                  "column": "reference"
+                },
+                "serverId": {
+                  "column": "serverId"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "takenBackAt": {
+                  "column": "takenBackAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "nexus",
+              "table": "xp_entries"
+            }
+          }
+        }
+      },
       "platform": {
         "models": {
           "AuditEntry": {
@@ -3000,6 +3321,35 @@
               {
                 "name": "tester",
                 "value": "tester"
+              }
+            ]
+          },
+          "XpSource": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "report",
+                "value": "report"
+              },
+              {
+                "name": "fix",
+                "value": "fix"
+              },
+              {
+                "name": "idea",
+                "value": "idea"
+              },
+              {
+                "name": "task",
+                "value": "task"
+              },
+              {
+                "name": "feedback",
+                "value": "feedback"
+              },
+              {
+                "name": "chat",
+                "value": "chat"
               }
             ]
           }
@@ -6014,6 +6364,357 @@
         "id": "core",
         "kind": "postgres-schema"
       },
+      "nexus": {
+        "entries": {
+          "table": {
+            "member_profiles": {
+              "checks": [
+                {
+                  "expression": "xp >= 0",
+                  "name": "member_profiles_xp_4ad922ee",
+                  "prefix": "member_profiles_xp"
+                }
+              ],
+              "columns": {
+                "bio": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "level": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "xp": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "member_profiles_serverId_idx_cfc44675"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "nexus",
+                    "tableName": "member_profiles"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "serverId"
+                  ],
+                  "name": "member_profiles_serverId_idx_cfc44675",
+                  "prefix": "member_profiles_serverId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "serverId",
+                    "xp"
+                  ],
+                  "name": "member_profiles_serverId_xp_idx_37a201cf",
+                  "prefix": "member_profiles_serverId_xp_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "serverId",
+                    "userId"
+                  ]
+                }
+              ]
+            },
+            "settings": {
+              "checks": [
+                {
+                  "expression": "array_position(\"quietChannelIds\", NULL) IS NULL",
+                  "name": "settings_quietChannelIds_elem_not_null_69318538",
+                  "prefix": "settings_quietChannelIds_elem_not_null"
+                }
+              ],
+              "columns": {
+                "channelId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "quietChannelIds": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "rules": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": false
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "nexus",
+                    "tableName": "settings"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "serverId"
+                ]
+              },
+              "uniques": []
+            },
+            "xp_entries": {
+              "checks": [
+                {
+                  "expression": "amount >= 0",
+                  "name": "xp_entries_amount_2ce36fec",
+                  "prefix": "xp_entries_amount"
+                },
+                {
+                  "expression": "\"source\" IN ('report', 'fix', 'idea', 'task', 'feedback', 'chat')",
+                  "name": "xp_entries_source_check_86556724",
+                  "prefix": "xp_entries_source_check"
+                }
+              ],
+              "columns": {
+                "amount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "projectId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "reference": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "serverId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "XpSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "takenBackAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "xp_entries_projectId_idx_a96e4d92"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "projectId"
+                    ],
+                    "namespaceId": "nexus",
+                    "tableName": "xp_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "core",
+                    "tableName": "projects"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "xp_entries_serverId_idx_cfc44675"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "serverId"
+                    ],
+                    "namespaceId": "nexus",
+                    "tableName": "xp_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "servers"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "projectId"
+                  ],
+                  "name": "xp_entries_projectId_idx_a96e4d92",
+                  "prefix": "xp_entries_projectId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "reference"
+                  ],
+                  "name": "xp_entries_reference_idx_313dc7c9",
+                  "prefix": "xp_entries_reference_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "serverId",
+                    "createdAt"
+                  ],
+                  "name": "xp_entries_serverId_createdAt_idx_d83c80b8",
+                  "prefix": "xp_entries_serverId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "serverId"
+                  ],
+                  "name": "xp_entries_serverId_idx_cfc44675",
+                  "prefix": "xp_entries_serverId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "serverId",
+                    "userId",
+                    "source",
+                    "reference"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "id": "nexus",
+        "kind": "postgres-schema"
+      },
       "platform": {
         "entries": {
           "table": {
@@ -6685,6 +7386,17 @@
                 "lead",
                 "developer",
                 "tester"
+              ]
+            },
+            "XpSource": {
+              "kind": "valueSet",
+              "values": [
+                "report",
+                "fix",
+                "idea",
+                "task",
+                "feedback",
+                "chat"
               ]
             }
           }
@@ -7985,10 +8697,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cd4f6e5e6c48fac6115701afa5a11e2046c35b8ce8215667a63db1075398c592"
+    "storageHash": "9032abadc269ab6975cf3cf1474be1485ef7657b17b2a6f0a0ac6e3893dcff0d"
   },
   "execution": {
-    "executionHash": "53da66d113520f62a39c0f4bfcd53d08645cfb29eeb91e125604bff9fa02be1e",
+    "executionHash": "67b32a286a8f274f28f5d334c5f469a4c0f6b203d6f5e9068f6b12ae79d6af04",
     "mutations": {
       "defaults": [
         {
@@ -8132,6 +8844,28 @@
             "entry": "test_sessions",
             "field": "id",
             "namespace": "core"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "member_profiles",
+            "field": "id",
+            "namespace": "nexus"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "xp_entries",
+            "field": "id",
+            "namespace": "nexus"
           }
         },
         {

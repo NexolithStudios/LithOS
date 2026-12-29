@@ -6,6 +6,8 @@ import type { Publisher } from "../../platform/discord/createPublisher.ts";
 import type { Feature } from "../../platform/discord/feature.ts";
 import type { JobQueue } from "../../platform/jobs/createJobQueue.ts";
 import type { JobWorker } from "../../platform/jobs/createJobWorker.ts";
+import type { Actor } from "../../platform/access/actor.ts";
+import type { JobType } from "../../platform/jobs/defineJob.ts";
 import { createDocumentsFeature } from "./discord/createDocumentsFeature.ts";
 import { createPostsFeature } from "./discord/createPostsFeature.ts";
 import { createProjectsFeature } from "./discord/createProjectsFeature.ts";
@@ -14,7 +16,7 @@ import { createStudioFeature } from "./discord/createStudioFeature.ts";
 import { createTasksFeature } from "./discord/createTasksFeature.ts";
 import { createTestingFeature } from "./discord/createTestingFeature.ts";
 import { registerCoreJobs } from "./discord/registerCoreJobs.ts";
-import { offerRelease } from "./services/cards.ts";
+import { offerRelease, type WorkReference } from "./services/cards.ts";
 import { createDocuments } from "./services/createDocuments.ts";
 import { createMilestones } from "./services/createMilestones.ts";
 import { createPosts } from "./services/createPosts.ts";
@@ -24,8 +26,11 @@ import { createStudio, type StudioNote } from "./services/createStudio.ts";
 import { createTasks } from "./services/createTasks.ts";
 import { createTeams } from "./services/createTeams.ts";
 import { createTesting } from "./services/createTesting.ts";
+import { createCredits } from "./services/createCredits.ts";
 
 export { optionalProjectOption, projectOption } from "./discord/options.ts";
+export { workReference, type WorkReference } from "./services/cards.ts";
+export type { Credits, CreditKind } from "./services/createCredits.ts";
 export { createFindTeamRoles } from "./services/findTeamRoles.ts";
 
 export interface CoreOptions {
@@ -52,11 +57,12 @@ export function createCore(options: CoreOptions) {
   const testing = createTesting(options, projects);
   const documents = createDocuments(options, projects);
   const notes: StudioNote[] = [];
+  const followers: JobType<WorkReference>[] = [];
   const studio = createStudio(options, { projects, milestones, tasks, reports, posts }, notes);
 
   registerCoreJobs({
     ...{ client, queue, worker, publisher },
-    ...{ projects, tasks, reports, posts, testing },
+    ...{ projects, tasks, reports, posts, testing, followers },
   });
 
   const linksTo = createMessageLinks(client);
@@ -72,6 +78,13 @@ export function createCore(options: CoreOptions) {
   return {
     features,
     projects: projects.directory,
+    credits: createCredits(client),
+    teamsOf: (actor: Actor, userId: string) => teams.of(actor, userId),
+
+    /** Runs a job of another module whenever something about a task, a report or a test changes. */
+    followWork(job: JobType<WorkReference>): void {
+      followers.push(job);
+    },
 
     /** Lets another module say something about each project in `/studio`. */
     addToStudio(note: StudioNote): void {

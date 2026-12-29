@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cd4f6e5e6c48fac6115701afa5a11e2046c35b8ce8215667a63db1075398c592'>;
+  StorageHashBase<'9032abadc269ab6975cf3cf1474be1485ef7657b17b2a6f0a0ac6e3893dcff0d'>;
 export type ExecutionHash =
-  ExecutionHashBase<'53da66d113520f62a39c0f4bfcd53d08645cfb29eeb91e125604bff9fa02be1e'>;
+  ExecutionHashBase<'67b32a286a8f274f28f5d334c5f469a4c0f6b203d6f5e9068f6b12ae79d6af04'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -354,6 +354,16 @@ type FieldTypeOverrides = {
       };
     };
   };
+  readonly nexus: {
+    readonly models: {
+      readonly XpEntry: {
+        readonly source: {
+          readonly output: 'report' | 'fix' | 'idea' | 'task' | 'feedback' | 'chat';
+          readonly input: 'report' | 'fix' | 'idea' | 'task' | 'feedback' | 'chat';
+        };
+      };
+    };
+  };
   readonly platform: {
     readonly models: {
       readonly Job: {
@@ -544,6 +554,14 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'todo' | 'doing' | 'done' | 'dropped';
         readonly input: 'todo' | 'doing' | 'done' | 'dropped';
+      };
+    };
+  };
+  readonly nexus: {
+    readonly xp_entries: {
+      readonly source: {
+        readonly output: 'report' | 'fix' | 'idea' | 'task' | 'feedback' | 'chat';
+        readonly input: 'report' | 'fix' | 'idea' | 'task' | 'feedback' | 'chat';
       };
     };
   };
@@ -854,6 +872,38 @@ export namespace Models {
     project: core_Project;
     readonly [RelationKeys]?: 'feedback' | 'project';
   };
+  export type nexus_Profile = {
+    bio: FieldOutputTypes['nexus']['Profile']['bio'];
+    id: FieldOutputTypes['nexus']['Profile']['id'];
+    level: FieldOutputTypes['nexus']['Profile']['level'];
+    serverId: FieldOutputTypes['nexus']['Profile']['serverId'];
+    userId: FieldOutputTypes['nexus']['Profile']['userId'];
+    xp: FieldOutputTypes['nexus']['Profile']['xp'];
+    server: platform_Server;
+    readonly [RelationKeys]?: 'server';
+  };
+  export type nexus_Settings = {
+    channelId: FieldOutputTypes['nexus']['Settings']['channelId'];
+    quietChannelIds: FieldOutputTypes['nexus']['Settings']['quietChannelIds'];
+    rules: FieldOutputTypes['nexus']['Settings']['rules'];
+    serverId: FieldOutputTypes['nexus']['Settings']['serverId'];
+    server: platform_Server;
+    readonly [RelationKeys]?: 'server';
+  };
+  export type nexus_XpEntry = {
+    amount: FieldOutputTypes['nexus']['XpEntry']['amount'];
+    createdAt: FieldOutputTypes['nexus']['XpEntry']['createdAt'];
+    id: FieldOutputTypes['nexus']['XpEntry']['id'];
+    projectId: FieldOutputTypes['nexus']['XpEntry']['projectId'];
+    reference: FieldOutputTypes['nexus']['XpEntry']['reference'];
+    serverId: FieldOutputTypes['nexus']['XpEntry']['serverId'];
+    source: FieldOutputTypes['nexus']['XpEntry']['source'];
+    takenBackAt: FieldOutputTypes['nexus']['XpEntry']['takenBackAt'];
+    userId: FieldOutputTypes['nexus']['XpEntry']['userId'];
+    project: core_Project | null;
+    server: platform_Server;
+    readonly [RelationKeys]?: 'project' | 'server';
+  };
   export type platform_AuditEntry = {
     action: FieldOutputTypes['platform']['AuditEntry']['action'];
     actorId: FieldOutputTypes['platform']['AuditEntry']['actorId'];
@@ -1071,6 +1121,11 @@ export declare const models: {
     TaskAssignee: Models.core_TaskAssignee;
     TestFeedback: Models.core_TestFeedback;
     TestSession: Models.core_TestSession;
+  };
+  nexus: {
+    Profile: Models.nexus_Profile;
+    Settings: Models.nexus_Settings;
+    XpEntry: Models.nexus_XpEntry;
   };
   platform: {
     AuditEntry: Models.platform_AuditEntry;
@@ -2310,6 +2365,262 @@ type ContractBase = Omit<
           };
         };
       };
+      readonly nexus: {
+        readonly id: 'nexus';
+        readonly kind: 'postgres-schema';
+        readonly entries: {
+          readonly table: {
+            readonly member_profiles: {
+              columns: {
+                readonly bio: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly level: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly serverId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly xp: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['serverId', 'userId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'member_profiles_serverId_idx_cfc44675';
+                  readonly prefix: 'member_profiles_serverId_idx';
+                  readonly columns: readonly ['serverId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'member_profiles_serverId_xp_idx_37a201cf';
+                  readonly prefix: 'member_profiles_serverId_xp_idx';
+                  readonly columns: readonly ['serverId', 'xp'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'nexus' & NamespaceId;
+                    readonly tableName: 'member_profiles';
+                    readonly columns: readonly ['serverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'servers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly settings: {
+              columns: {
+                readonly channelId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly quietChannelIds: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly rules: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly serverId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['serverId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'nexus' & NamespaceId;
+                    readonly tableName: 'settings';
+                    readonly columns: readonly ['serverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'servers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly xp_entries: {
+              columns: {
+                readonly amount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly projectId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reference: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly serverId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly takenBackAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['serverId', 'userId', 'source', 'reference'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'xp_entries_projectId_idx_a96e4d92';
+                  readonly prefix: 'xp_entries_projectId_idx';
+                  readonly columns: readonly ['projectId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'xp_entries_reference_idx_313dc7c9';
+                  readonly prefix: 'xp_entries_reference_idx';
+                  readonly columns: readonly ['reference'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'xp_entries_serverId_createdAt_idx_d83c80b8';
+                  readonly prefix: 'xp_entries_serverId_createdAt_idx';
+                  readonly columns: readonly ['serverId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'xp_entries_serverId_idx_cfc44675';
+                  readonly prefix: 'xp_entries_serverId_idx';
+                  readonly columns: readonly ['serverId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'nexus' & NamespaceId;
+                    readonly tableName: 'xp_entries';
+                    readonly columns: readonly ['projectId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'core' & NamespaceId;
+                    readonly tableName: 'projects';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'nexus' & NamespaceId;
+                    readonly tableName: 'xp_entries';
+                    readonly columns: readonly ['serverId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'servers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+          };
+        };
+      };
       readonly platform: {
         readonly id: 'platform';
         readonly kind: 'postgres-schema';
@@ -2804,6 +3115,10 @@ type ContractBase = Omit<
             readonly TeamRole: {
               readonly kind: 'valueSet';
               readonly values: readonly ['lead', 'developer', 'tester'];
+            };
+            readonly XpSource: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['report', 'fix', 'idea', 'task', 'feedback', 'chat'];
             };
           };
         };
@@ -3779,8 +4094,16 @@ type ContractBase = Omit<
       readonly namespace: 'sentinel' & NamespaceId;
       readonly model: 'LinkRule';
     };
+    readonly member_profiles: {
+      readonly namespace: 'nexus' & NamespaceId;
+      readonly model: 'Profile';
+    };
     readonly milestones: { readonly namespace: 'core' & NamespaceId; readonly model: 'Milestone' };
     readonly news: { readonly namespace: 'pulse' & NamespaceId; readonly model: 'News' };
+    readonly 'nexus.settings': {
+      readonly namespace: 'nexus' & NamespaceId;
+      readonly model: 'Settings';
+    };
     readonly permission_overrides: {
       readonly namespace: 'platform' & NamespaceId;
       readonly model: 'PermissionOverride';
@@ -3820,8 +4143,11 @@ type ContractBase = Omit<
       readonly namespace: 'platform' & NamespaceId;
       readonly model: 'RoleBinding';
     };
+    readonly 'sentinel.settings': {
+      readonly namespace: 'sentinel' & NamespaceId;
+      readonly model: 'Settings';
+    };
     readonly servers: { readonly namespace: 'platform' & NamespaceId; readonly model: 'Server' };
-    readonly settings: { readonly namespace: 'sentinel' & NamespaceId; readonly model: 'Settings' };
     readonly studios: { readonly namespace: 'core' & NamespaceId; readonly model: 'Studio' };
     readonly task_assignees: {
       readonly namespace: 'core' & NamespaceId;
@@ -3836,6 +4162,7 @@ type ContractBase = Omit<
       readonly namespace: 'core' & NamespaceId;
       readonly model: 'TestSession';
     };
+    readonly xp_entries: { readonly namespace: 'nexus' & NamespaceId; readonly model: 'XpEntry' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -4961,6 +5288,198 @@ type ContractBase = Omit<
           };
         };
       };
+      readonly nexus: {
+        readonly models: {
+          readonly Profile: {
+            readonly fields: {
+              readonly bio: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly level: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly serverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly xp: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly server: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'Server';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'member_profiles';
+              readonly namespaceId: 'nexus';
+              readonly fields: {
+                readonly bio: { readonly column: 'bio' };
+                readonly id: { readonly column: 'id' };
+                readonly level: { readonly column: 'level' };
+                readonly serverId: { readonly column: 'serverId' };
+                readonly userId: { readonly column: 'userId' };
+                readonly xp: { readonly column: 'xp' };
+              };
+            };
+          };
+          readonly Settings: {
+            readonly fields: {
+              readonly channelId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly quietChannelIds: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly rules: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly serverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly server: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'Server';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'settings';
+              readonly namespaceId: 'nexus';
+              readonly fields: {
+                readonly channelId: { readonly column: 'channelId' };
+                readonly quietChannelIds: { readonly column: 'quietChannelIds' };
+                readonly rules: { readonly column: 'rules' };
+                readonly serverId: { readonly column: 'serverId' };
+              };
+            };
+          };
+          readonly XpEntry: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly projectId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly reference: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly serverId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly takenBackAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly project: {
+                readonly to: {
+                  readonly namespace: 'core' & NamespaceId;
+                  readonly model: 'Project';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['projectId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly server: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'Server';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serverId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'xp_entries';
+              readonly namespaceId: 'nexus';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly projectId: { readonly column: 'projectId' };
+                readonly reference: { readonly column: 'reference' };
+                readonly serverId: { readonly column: 'serverId' };
+                readonly source: { readonly column: 'source' };
+                readonly takenBackAt: { readonly column: 'takenBackAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+        };
+      };
       readonly platform: {
         readonly models: {
           readonly AuditEntry: {
@@ -5488,6 +6007,17 @@ type ContractBase = Omit<
               { readonly name: 'tester'; readonly value: 'tester' },
             ];
           };
+          readonly XpSource: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'report'; readonly value: 'report' },
+              { readonly name: 'fix'; readonly value: 'fix' },
+              { readonly name: 'idea'; readonly value: 'idea' },
+              { readonly name: 'task'; readonly value: 'task' },
+              { readonly name: 'feedback'; readonly value: 'feedback' },
+              { readonly name: 'chat'; readonly value: 'chat' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly AppealStatus: readonly [
@@ -5622,6 +6152,14 @@ type ContractBase = Omit<
             { readonly name: 'lead'; readonly value: 'lead' },
             { readonly name: 'developer'; readonly value: 'developer' },
             { readonly name: 'tester'; readonly value: 'tester' },
+          ];
+          readonly XpSource: readonly [
+            { readonly name: 'report'; readonly value: 'report' },
+            { readonly name: 'fix'; readonly value: 'fix' },
+            { readonly name: 'idea'; readonly value: 'idea' },
+            { readonly name: 'task'; readonly value: 'task' },
+            { readonly name: 'feedback'; readonly value: 'feedback' },
+            { readonly name: 'chat'; readonly value: 'chat' },
           ];
         };
       };
@@ -6589,6 +7127,22 @@ type ContractBase = Omit<
             readonly entry: 'test_sessions';
             readonly field: 'id';
             readonly namespace: 'core';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'member_profiles';
+            readonly field: 'id';
+            readonly namespace: 'nexus';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'xp_entries';
+            readonly field: 'id';
+            readonly namespace: 'nexus';
           };
         },
         {

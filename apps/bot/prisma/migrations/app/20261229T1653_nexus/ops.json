@@ -1,0 +1,764 @@
+[
+  {
+    "id": "schema.nexus",
+    "label": "Create schema \"nexus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"nexus\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"nexus\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.member_profiles",
+    "label": "Create table \"member_profiles\"",
+    "summary": "Creates table \"member_profiles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "table",
+        "name": "member_profiles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"member_profiles\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"nexus\".\"member_profiles\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"member_profiles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"member_profiles\"",
+        "sql": "CREATE TABLE \"nexus\".\"member_profiles\" (\n  \"bio\" text DEFAULT '' NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"level\" int4 DEFAULT 0 NOT NULL,\n  \"serverId\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  \"xp\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"member_profiles_xp_4ad922ee\" CHECK (xp >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"member_profiles\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"nexus\".\"member_profiles\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"member_profiles\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.settings",
+    "label": "Create table \"settings\"",
+    "summary": "Creates table \"settings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "table",
+        "name": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"settings\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"nexus\".\"settings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"settings\"",
+        "sql": "CREATE TABLE \"nexus\".\"settings\" (\n  \"channelId\" text,\n  \"quietChannelIds\" text[] DEFAULT '{}' NOT NULL,\n  \"rules\" jsonb NOT NULL,\n  \"serverId\" text NOT NULL,\n  PRIMARY KEY (\"serverId\"),\n  CONSTRAINT \"settings_quietChannelIds_elem_not_null_69318538\" CHECK (array_position(\"quietChannelIds\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"settings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"nexus\".\"settings\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"settings\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.xp_entries",
+    "label": "Create table \"xp_entries\"",
+    "summary": "Creates table \"xp_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "table",
+        "name": "xp_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"xp_entries\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"xp_entries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"xp_entries\"",
+        "sql": "CREATE TABLE \"nexus\".\"xp_entries\" (\n  \"amount\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"projectId\" uuid,\n  \"reference\" text NOT NULL,\n  \"serverId\" text NOT NULL,\n  \"source\" text NOT NULL,\n  \"takenBackAt\" timestamptz(3),\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"xp_entries_amount_2ce36fec\" CHECK (amount >= 0),\n  CONSTRAINT \"xp_entries_source_check_86556724\" CHECK (\"source\" IN ('report', 'fix', 'idea', 'task', 'feedback', 'chat'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"xp_entries\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"xp_entries\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.member_profiles.member_profiles_serverId_userId_key",
+    "label": "Add unique constraint on \"member_profiles\" (serverId, userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "unique",
+        "name": "member_profiles_serverId_userId_key",
+        "table": "member_profiles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"member_profiles_serverId_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "member_profiles_serverId_userId_key",
+          "nexus",
+          "\"nexus\".\"member_profiles\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"member_profiles_serverId_userId_key\" on \"member_profiles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"member_profiles_serverId_userId_key\"",
+        "sql": "ALTER TABLE \"nexus\".\"member_profiles\" ADD CONSTRAINT \"member_profiles_serverId_userId_key\" UNIQUE (\"serverId\", \"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"member_profiles_serverId_userId_key\" exists on (serverId, userId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "member_profiles_serverId_userId_key",
+          "nexus",
+          "\"nexus\".\"member_profiles\"",
+          "u",
+          "[\"serverId\",\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.xp_entries.xp_entries_serverId_userId_source_reference_key",
+    "label": "Add unique constraint on \"xp_entries\" (serverId, userId, source, reference)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "unique",
+        "name": "xp_entries_serverId_userId_source_reference_key",
+        "table": "xp_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"xp_entries_serverId_userId_source_reference_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "xp_entries_serverId_userId_source_reference_key",
+          "nexus",
+          "\"nexus\".\"xp_entries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"xp_entries_serverId_userId_source_reference_key\" on \"xp_entries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"xp_entries_serverId_userId_source_reference_key\"",
+        "sql": "ALTER TABLE \"nexus\".\"xp_entries\" ADD CONSTRAINT \"xp_entries_serverId_userId_source_reference_key\" UNIQUE (\"serverId\", \"userId\", \"source\", \"reference\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"xp_entries_serverId_userId_source_reference_key\" exists on (serverId, userId, source, reference)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "xp_entries_serverId_userId_source_reference_key",
+          "nexus",
+          "\"nexus\".\"xp_entries\"",
+          "u",
+          "[\"serverId\",\"userId\",\"source\",\"reference\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.member_profiles.member_profiles_serverId_idx_cfc44675",
+    "label": "Create index \"member_profiles_serverId_idx_cfc44675\" on \"member_profiles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "index",
+        "name": "member_profiles_serverId_idx_cfc44675",
+        "table": "member_profiles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"member_profiles_serverId_idx_cfc44675\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"nexus\".\"member_profiles_serverId_idx_cfc44675\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"member_profiles_serverId_idx_cfc44675\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"member_profiles_serverId_idx_cfc44675\"",
+        "sql": "CREATE INDEX \"member_profiles_serverId_idx_cfc44675\" ON \"nexus\".\"member_profiles\" (\"serverId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"member_profiles_serverId_idx_cfc44675\" exists on \"member_profiles\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"nexus\".\"member_profiles_serverId_idx_cfc44675\"",
+          "i",
+          "I",
+          "\"nexus\".\"member_profiles\"",
+          "btree",
+          "[\"serverId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.member_profiles.member_profiles_serverId_xp_idx_37a201cf",
+    "label": "Create index \"member_profiles_serverId_xp_idx_37a201cf\" on \"member_profiles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "index",
+        "name": "member_profiles_serverId_xp_idx_37a201cf",
+        "table": "member_profiles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"member_profiles_serverId_xp_idx_37a201cf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"nexus\".\"member_profiles_serverId_xp_idx_37a201cf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"member_profiles_serverId_xp_idx_37a201cf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"member_profiles_serverId_xp_idx_37a201cf\"",
+        "sql": "CREATE INDEX \"member_profiles_serverId_xp_idx_37a201cf\" ON \"nexus\".\"member_profiles\" (\"serverId\", \"xp\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"member_profiles_serverId_xp_idx_37a201cf\" exists on \"member_profiles\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"nexus\".\"member_profiles_serverId_xp_idx_37a201cf\"",
+          "i",
+          "I",
+          "\"nexus\".\"member_profiles\"",
+          "btree",
+          "[\"serverId\",\"xp\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.xp_entries.xp_entries_projectId_idx_a96e4d92",
+    "label": "Create index \"xp_entries_projectId_idx_a96e4d92\" on \"xp_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "index",
+        "name": "xp_entries_projectId_idx_a96e4d92",
+        "table": "xp_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"xp_entries_projectId_idx_a96e4d92\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries_projectId_idx_a96e4d92\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"xp_entries_projectId_idx_a96e4d92\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"xp_entries_projectId_idx_a96e4d92\"",
+        "sql": "CREATE INDEX \"xp_entries_projectId_idx_a96e4d92\" ON \"nexus\".\"xp_entries\" (\"projectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"xp_entries_projectId_idx_a96e4d92\" exists on \"xp_entries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries_projectId_idx_a96e4d92\"",
+          "i",
+          "I",
+          "\"nexus\".\"xp_entries\"",
+          "btree",
+          "[\"projectId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.xp_entries.xp_entries_reference_idx_313dc7c9",
+    "label": "Create index \"xp_entries_reference_idx_313dc7c9\" on \"xp_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "index",
+        "name": "xp_entries_reference_idx_313dc7c9",
+        "table": "xp_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"xp_entries_reference_idx_313dc7c9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries_reference_idx_313dc7c9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"xp_entries_reference_idx_313dc7c9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"xp_entries_reference_idx_313dc7c9\"",
+        "sql": "CREATE INDEX \"xp_entries_reference_idx_313dc7c9\" ON \"nexus\".\"xp_entries\" (\"reference\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"xp_entries_reference_idx_313dc7c9\" exists on \"xp_entries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries_reference_idx_313dc7c9\"",
+          "i",
+          "I",
+          "\"nexus\".\"xp_entries\"",
+          "btree",
+          "[\"reference\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.xp_entries.xp_entries_serverId_createdAt_idx_d83c80b8",
+    "label": "Create index \"xp_entries_serverId_createdAt_idx_d83c80b8\" on \"xp_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "index",
+        "name": "xp_entries_serverId_createdAt_idx_d83c80b8",
+        "table": "xp_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"xp_entries_serverId_createdAt_idx_d83c80b8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries_serverId_createdAt_idx_d83c80b8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"xp_entries_serverId_createdAt_idx_d83c80b8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"xp_entries_serverId_createdAt_idx_d83c80b8\"",
+        "sql": "CREATE INDEX \"xp_entries_serverId_createdAt_idx_d83c80b8\" ON \"nexus\".\"xp_entries\" (\"serverId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"xp_entries_serverId_createdAt_idx_d83c80b8\" exists on \"xp_entries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries_serverId_createdAt_idx_d83c80b8\"",
+          "i",
+          "I",
+          "\"nexus\".\"xp_entries\"",
+          "btree",
+          "[\"serverId\",\"createdAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.xp_entries.xp_entries_serverId_idx_cfc44675",
+    "label": "Create index \"xp_entries_serverId_idx_cfc44675\" on \"xp_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "index",
+        "name": "xp_entries_serverId_idx_cfc44675",
+        "table": "xp_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"xp_entries_serverId_idx_cfc44675\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries_serverId_idx_cfc44675\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"xp_entries_serverId_idx_cfc44675\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"xp_entries_serverId_idx_cfc44675\"",
+        "sql": "CREATE INDEX \"xp_entries_serverId_idx_cfc44675\" ON \"nexus\".\"xp_entries\" (\"serverId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"xp_entries_serverId_idx_cfc44675\" exists on \"xp_entries\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"nexus\".\"xp_entries_serverId_idx_cfc44675\"",
+          "i",
+          "I",
+          "\"nexus\".\"xp_entries\"",
+          "btree",
+          "[\"serverId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.member_profiles.member_profiles_serverId_fkey",
+    "label": "Add foreign key \"member_profiles_serverId_fkey\" on \"member_profiles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "foreignKey",
+        "name": "member_profiles_serverId_fkey",
+        "table": "member_profiles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"member_profiles_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "member_profiles_serverId_fkey",
+          "nexus",
+          "\"nexus\".\"member_profiles\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"member_profiles_serverId_fkey\" on \"member_profiles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"member_profiles_serverId_fkey\"",
+        "sql": "ALTER TABLE \"nexus\".\"member_profiles\"\nADD CONSTRAINT \"member_profiles_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"member_profiles_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "member_profiles_serverId_fkey",
+          "nexus",
+          "\"nexus\".\"member_profiles\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.settings.settings_serverId_fkey",
+    "label": "Add foreign key \"settings_serverId_fkey\" on \"settings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "foreignKey",
+        "name": "settings_serverId_fkey",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"settings_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "settings_serverId_fkey",
+          "nexus",
+          "\"nexus\".\"settings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"settings_serverId_fkey\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"settings_serverId_fkey\"",
+        "sql": "ALTER TABLE \"nexus\".\"settings\"\nADD CONSTRAINT \"settings_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"settings_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "settings_serverId_fkey",
+          "nexus",
+          "\"nexus\".\"settings\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.xp_entries.xp_entries_projectId_fkey",
+    "label": "Add foreign key \"xp_entries_projectId_fkey\" on \"xp_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "foreignKey",
+        "name": "xp_entries_projectId_fkey",
+        "table": "xp_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"xp_entries_projectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "xp_entries_projectId_fkey",
+          "nexus",
+          "\"nexus\".\"xp_entries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"xp_entries_projectId_fkey\" on \"xp_entries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"xp_entries_projectId_fkey\"",
+        "sql": "ALTER TABLE \"nexus\".\"xp_entries\"\nADD CONSTRAINT \"xp_entries_projectId_fkey\"\nFOREIGN KEY (\"projectId\")\nREFERENCES \"core\".\"projects\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"xp_entries_projectId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "xp_entries_projectId_fkey",
+          "nexus",
+          "\"nexus\".\"xp_entries\"",
+          "f",
+          "[\"projectId\"]",
+          "\"core\".\"projects\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.xp_entries.xp_entries_serverId_fkey",
+    "label": "Add foreign key \"xp_entries_serverId_fkey\" on \"xp_entries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "nexus",
+        "objectType": "foreignKey",
+        "name": "xp_entries_serverId_fkey",
+        "table": "xp_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"xp_entries_serverId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "xp_entries_serverId_fkey",
+          "nexus",
+          "\"nexus\".\"xp_entries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"xp_entries_serverId_fkey\" on \"xp_entries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"xp_entries_serverId_fkey\"",
+        "sql": "ALTER TABLE \"nexus\".\"xp_entries\"\nADD CONSTRAINT \"xp_entries_serverId_fkey\"\nFOREIGN KEY (\"serverId\")\nREFERENCES \"platform\".\"servers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"xp_entries_serverId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "xp_entries_serverId_fkey",
+          "nexus",
+          "\"nexus\".\"xp_entries\"",
+          "f",
+          "[\"serverId\"]",
+          "\"platform\".\"servers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

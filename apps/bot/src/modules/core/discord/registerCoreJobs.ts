@@ -4,7 +4,7 @@ import type { Announcement, Publisher } from "../../../platform/discord/createPu
 import { asMessage } from "../../../platform/discord/panel.ts";
 import type { JobQueue } from "../../../platform/jobs/createJobQueue.ts";
 import type { JobWorker } from "../../../platform/jobs/createJobWorker.ts";
-import { defineJob } from "../../../platform/jobs/defineJob.ts";
+import { defineJob, type JobType } from "../../../platform/jobs/defineJob.ts";
 import { itemKey } from "../domain/itemKey.ts";
 import type { ChannelPurpose } from "../domain/labels.ts";
 import {
@@ -14,6 +14,7 @@ import {
   removeCard,
   updateCard,
   type CardKind,
+  type WorkReference,
 } from "../services/cards.ts";
 import { postChannels, type Posts } from "../services/createPosts.ts";
 import type { Projects } from "../services/createProjects.ts";
@@ -49,12 +50,13 @@ interface CoreJobs {
   readonly reports: Reports;
   readonly posts: Posts;
   readonly testing: Testing;
+  readonly followers: readonly JobType<WorkReference>[];
 }
 
 /** Everything Core posts in Discord by itself. */
 export function registerCoreJobs(services: CoreJobs): void {
   const { client, queue, worker, publisher, projects } = services;
-  const { tasks, reports, posts, testing } = services;
+  const { tasks, reports, posts, testing, followers } = services;
 
   async function channelFor(projectId: string, purpose: ChannelPurpose): Promise<string | null> {
     return (await projects.channels(projectId)).get(purpose) ?? null;
@@ -91,9 +93,13 @@ export function registerCoreJobs(services: CoreJobs): void {
     },
   };
 
-  worker.handle(updateCard, ({ kind, id }, job) =>
-    publisher.show(cardKey(kind, id), () => cards[kind](id), job.id),
-  );
+  worker.handle(updateCard, async ({ kind, id }, job) => {
+    for (const follower of followers) {
+      const dedupeKey = `${job.id}:${follower.kind}`;
+      await queue.enqueue(client, follower, { kind, id }, { dedupeKey });
+    }
+    await publisher.show(cardKey(kind, id), () => cards[kind](id), job.id);
+  });
 
   worker.handle(removeCard, ({ key }) => publisher.remove(key));
 

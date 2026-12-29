@@ -4,11 +4,12 @@ import { defineJob } from "../../../platform/jobs/defineJob.ts";
 const cardKinds = ["task", "report", "post", "session"] as const;
 export type CardKind = (typeof cardKinds)[number];
 
+/** Something that has a card. */
+export const workReference = z.object({ kind: z.enum(cardKinds), id: z.string() });
+export type WorkReference = z.infer<typeof workReference>;
+
 /** Brings the message about something in line with what is saved. Safe to run at any time. */
-export const updateCard = defineJob(
-  "core.updateCard",
-  z.object({ kind: z.enum(cardKinds), id: z.string() }),
-);
+export const updateCard = defineJob("core.updateCard", workReference);
 
 /** Deletes the message about something that no longer exists. */
 export const removeCard = defineJob("core.removeCard", z.object({ key: z.string() }));

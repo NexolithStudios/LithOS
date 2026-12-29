@@ -20,6 +20,16 @@ export function createTeams({ client, access, audit }: Dependencies, projects: P
         .all();
     },
 
+    /** What someone is on which team, as far as the actor may see those projects. */
+    async of(actor: Actor, userId: string) {
+      const visible = new Map((await projects.list(actor)).map((project) => [project.id, project]));
+      const teams = await client.orm.core.ProjectMember.where({ userId }).all();
+      return teams.flatMap(({ projectId, role, title }) => {
+        const project = visible.get(projectId);
+        return project ? [{ project: project.name, role: title ?? teamRoles[role] }] : [];
+      });
+    },
+
     /**
      * Adds someone, or changes what they are on the team. Nobody can hand out more than they have
      * themselves.
