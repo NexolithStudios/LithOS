@@ -68,12 +68,12 @@ export function createXpRules({ client, access, audit }: Dependencies) {
     async setChannel(actor: Actor, channelId: string | null): Promise<void> {
       const summary = channelId
         ? `chose <#${channelId}> for messages about new levels`
-        : "stopped message about new levels";
+        : "stopped messages about new levels";
       await change(actor, () => ({ channelId }), summary);
     },
 
     async setQuietChannels(actor: Actor, quietChannelIds: string[]): Promise<void> {
-      const names = quietChannelIds.map((id) => `<#${id}`).join(", ");
+      const names = quietChannelIds.map((id) => `<#${id}>`).join(", ");
       const summary = `chose where messages bring no XP: ${names || "nowhere"}`;
       await change(actor, () => ({ quietChannelIds }), summary);
     },

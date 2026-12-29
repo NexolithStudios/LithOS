@@ -30,7 +30,7 @@ const TITLE_ERROR = "Titles: one per line, the level first, like this: 5 Contrib
 
 const title = z.object({
   level: z.int({ error: TITLE_ERROR }).min(1, { error: TITLE_ERROR }),
-  name: z.string({ error: TITLE_ERROR }).max(40, { error: "A title can have 40 cahracters." }),
+  name: z.string({ error: TITLE_ERROR }).max(40, { error: "A title can have 40 characters." }),
 });
 
 /** What can be set. Values that were never set are filled in from here. */
