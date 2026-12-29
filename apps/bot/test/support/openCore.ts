@@ -59,7 +59,8 @@ export async function openCore(name: string) {
   };
 
   return {
-    ...{ client, close, audit, access, editor, serverId, actor, owner, addProject, task, bug },
+    ...{ client, close, queue, audit, access, editor, serverId, actor, owner },
+    ...{ addProject, task, bug },
     ...{ projects, milestones, tasks, reports, posts, studio },
     developer: actor("dev", "devs"),
     member: actor("member"),
