@@ -11,7 +11,7 @@ import {
 import { Refusal } from "../../../platform/access/refusal.ts";
 import { rules } from "../domain/rules.ts";
 import type { Filter } from "../services/guard.ts";
-import { withPermission } from "./askDiscord.ts";
+import { withPermission } from "../../../platform/discord/askDiscord.ts";
 
 /** Which kind of rule each filter is in Discord, and how many of them a server can have. */
 const triggers = {

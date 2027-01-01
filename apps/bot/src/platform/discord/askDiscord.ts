@@ -1,5 +1,5 @@
 import { DiscordAPIError, RESTJSONErrorCodes, type Client, type Guild } from "discord.js";
-import { Refusal } from "../../../platform/access/refusal.ts";
+import { Refusal } from "../access/refusal.ts";
 
 function isCode(error: unknown, code: RESTJSONErrorCodes): boolean {
   return error instanceof DiscordAPIError && error.code === code;

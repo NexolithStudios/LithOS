@@ -3,7 +3,7 @@ import { Refusal } from "../../../platform/access/refusal.ts";
 import { actorOf } from "../../../platform/discord/actorOf.ts";
 import type { Guard } from "../services/guard.ts";
 import { applyFilter } from "./applyFilter.ts";
-import { guildOf, ifExists, withPermission } from "./askDiscord.ts";
+import { guildOf, ifExists, withPermission } from "../../../platform/discord/askDiscord.ts";
 
 const REMEMBERED_INVITES = 1_000;
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MAX_POINTS, describeSanction, type Sanction } from "./cases.ts";
 import { count, read } from "../../../platform/settings/answers.ts";
+import { amount } from "../../../platform/words.ts";
 
 /** What a rule does when it finds something. */
 export const ruleModes = {
@@ -113,9 +114,6 @@ export function sanctionOf({ points, minutes }: Penalty): Sanction | undefined {
   if (minutes > 0) return { kind: "timeout", minutes };
   return points > 0 ? { kind: "warning", minutes: null } : undefined;
 }
-
-export const amount = (count: number, thing: string) =>
-  `${count} ${thing}${count === 1 ? "" : "s"}`;
 
 /** Completes "They get ...". */
 export function describePenalty(penalty: Penalty): string | undefined {

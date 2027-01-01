@@ -4,7 +4,7 @@ import type { Publisher } from "../../../platform/discord/createPublisher.ts";
 import { shorten } from "../../../platform/discord/panel.ts";
 import type { CaseKind } from "../domain/cases.ts";
 import type { Enforcer } from "../services/enforcer.ts";
-import { guildOf, ifExists, withPermission } from "./askDiscord.ts";
+import { guildOf, ifExists, withPermission } from "../../../platform/discord/askDiscord.ts";
 import { noticePanel } from "./memberPanels.ts";
 
 /** Discord's audit log has room for this much. */

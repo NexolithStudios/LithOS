@@ -1,7 +1,8 @@
 import { ButtonStyle, ContainerBuilder } from "discord.js";
 import { ago, lines, people } from "../../../platform/discord/format.ts";
 import { button, note, row, text } from "../../../platform/discord/panel.ts";
-import { amount, describeRule } from "../domain/rules.ts";
+import { amount } from "../../../platform/words.ts";
+import { describeRule } from "../domain/rules.ts";
 import type { Raid } from "../services/createRaids.ts";
 import type { Setup } from "../services/createRuleBook.ts";
 import { until } from "./casePanels.ts";

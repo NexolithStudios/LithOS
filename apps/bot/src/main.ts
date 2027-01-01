@@ -4,6 +4,7 @@ import { ConfigError, loadConfig, type Config } from "./config/loadConfig.ts";
 import { createCore, createFindTeamRoles } from "./modules/core/index.ts";
 import { createPulse } from "./modules/pulse/index.ts";
 import { createSentinel } from "./modules/sentinel/index.ts";
+import { createNexus } from "./modules/nexus/index.ts";
 import { createAboutCommand } from "./platform/about/createAboutCommand.ts";
 import { createAccess } from "./platform/access/createAccess.ts";
 import { createAccessEditor } from "./platform/access/createAccessEditor.ts";
@@ -74,6 +75,7 @@ const core = createCore(shared);
 const pulse = config.github && createPulse(config.github, { ...shared, core, logger });
 if (!pulse) logger.info("GitHub isn't set up, so Pulse is off");
 const sentinel = createSentinel({ ...shared, discord: client, logger });
+const nexus = createNexus({ ...shared, core, discord: client, logger });
 const settings = createServerSettings(database.client, access, audit, core.projects);
 
 const features = [
@@ -87,6 +89,7 @@ const features = [
   ...core.features,
   ...(pulse?.features ?? []),
   ...sentinel.features,
+  ...nexus.features,
 ];
 const interactions = createInteractionHandler(features, logger);
 let httpServer: HttpServer | undefined;
