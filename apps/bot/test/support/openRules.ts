@@ -1,13 +1,11 @@
 import { vi } from "vitest";
 import { createGate } from "../../src/modules/sentinel/services/createGate.ts";
-import {
-  createProtection,
-  type Post,
-} from "../../src/modules/sentinel/services/createProtection.ts";
+import { createProtection } from "../../src/modules/sentinel/services/createProtection.ts";
 import { createRaids, type Newcomer } from "../../src/modules/sentinel/services/createRaids.ts";
 import { createRuleActions } from "../../src/modules/sentinel/services/createRuleActions.ts";
 import { createRuleBook } from "../../src/modules/sentinel/services/createRuleBook.ts";
 import type { Guard } from "../../src/modules/sentinel/services/guard.ts";
+import type { Post } from "../../src/platform/discord/readPost.ts";
 import { openSentinel } from "./openSentinel.ts";
 
 const DAY_MS = 24 * 60 * 60_000;

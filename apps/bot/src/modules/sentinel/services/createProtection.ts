@@ -1,8 +1,9 @@
 import type { Access } from "../../../platform/access/createAccess.ts";
 import type { Actor } from "../../../platform/access/actor.ts";
+import type { Post } from "../../../platform/discord/readPost.ts";
 import { invitesIn, linkProblem } from "../domain/links.ts";
 import { describeRule, isFilter, rules, sanctionOf, type FilterKind } from "../domain/rules.ts";
-import { createSpamDetector, type Content, type Sighting } from "../domain/spam.ts";
+import { createSpamDetector } from "../domain/spam.ts";
 import type { RuleActions } from "./createRuleActions.ts";
 import type { RuleBook, Setup } from "./createRuleBook.ts";
 import type { Guard, MessagePlace } from "./guard.ts";
@@ -10,14 +11,6 @@ import type { Guard, MessagePlace } from "./guard.ts";
 const EPISODE_MS = 60_000;
 /** Asking Discord about every single one would take too long. */
 const MAX_INVITES = 5;
-
-/** A message that someone just wrote or changed. */
-export interface Post extends Sighting, Content {
-  readonly author: Actor;
-  /** Where it is: the channel, and for a thread also the channel that it belongs to. */
-  readonly within: readonly string[];
-  readonly link: string;
-}
 
 /** Something that Discord's AutoMod blocked. */
 export interface Blocked {

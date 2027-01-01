@@ -4,37 +4,17 @@ import {
   channelLink,
   type Client,
   type GuildMember,
-  type Message,
 } from "discord.js";
-import { actorOf } from "../../../platform/discord/actorOf.ts";
 import { switchesOff } from "../../../platform/discord/createDiscordClient.ts";
+import { readPost } from "../../../platform/discord/readPost.ts";
 import type { Logger } from "../../../platform/logging/createLogger.ts";
 import type { Gate } from "../services/createGate.ts";
-import type { Post, Protection } from "../services/createProtection.ts";
+import type { Protection } from "../services/createProtection.ts";
 import type { Newcomer } from "../services/createRaids.ts";
 import type { RuleBook } from "../services/createRuleBook.ts";
 
 /** Restarts and crashes are over sooner than this. */
 const LATELY_MS = 15 * 60_000;
-
-/** Nothing for what bots, webhooks and Discord itself write. */
-export function readPost(message: Message): Post | undefined {
-  const { member, channel, author, webhookId, attachments, messageSnapshots } = message;
-  if (!message.inGuild() || !member || author.bot || webhookId || message.system) return undefined;
-  const parentId = channel.isThread() ? channel.parentId : null;
-  // A forwarded message has no text of its own.
-  const texts = [message.content, ...messageSnapshots.map(({ content }) => content)];
-  return {
-    author: actorOf(member),
-    channelId: message.channelId,
-    messageId: message.id,
-    at: message.createdTimestamp,
-    within: [message.channelId, ...(parentId ? [parentId] : [])],
-    text: texts.filter((text) => text !== "").join("\n"),
-    files: attachments.map(({ name, size }) => `${name} ${size}`),
-    link: message.url,
-  };
-}
 
 function readNewcomer({ guild, user, joinedAt }: GuildMember): Newcomer {
   return {

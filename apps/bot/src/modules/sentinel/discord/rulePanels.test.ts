@@ -6,7 +6,7 @@ import type { Setup } from "../services/createRuleBook.ts";
 import { heldPanel, raidPanel } from "./raidPanels.ts";
 import { ruleForm, sitesForm } from "./ruleForms.ts";
 import { protectionPanel, rulePanel } from "./rulePanels.ts";
-import { readPost } from "./watchMembers.ts";
+import { readPost } from "../../../platform/discord/readPost.ts";
 
 const long = Array.from({ length: 200 }, (_, index) => `site-number-${index}.example`);
 const chosen: Partial<Record<RuleKind, unknown>> = {
