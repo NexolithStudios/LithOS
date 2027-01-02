@@ -31,8 +31,10 @@ import { createSettingsFeature } from "./platform/settings/createSettingsFeature
 import { createStatusCheck } from "./platform/status/createStatusCheck.ts";
 import { createBackups } from "./platform/backup/createBackups.ts";
 import { registerBackups, saveBackup } from "./platform/backup/registerBackups.ts";
+import { createTestFeature } from "./modules/nexus/discord/createTestFeature.ts";
 
 const SHUTDOWN_LIMIT_MS = 10_000;
+const DEV = process.env["LITHOS_DEV"] === "true";
 
 function readConfig(): Config {
   try {
@@ -86,6 +88,7 @@ const features = [
     ],
   },
   createSettingsFeature(settings, editor, sentinel.settingsPages),
+  ...(DEV ? [createTestFeature(process.env["LITHOS_TEST_ROLE_ID"], getStatus, shared)] : []),
   ...core.features,
   ...(pulse?.features ?? []),
   ...sentinel.features,
